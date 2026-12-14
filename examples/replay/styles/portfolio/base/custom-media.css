@@ -1,0 +1,26 @@
+/* Accessibility */
+@custom-media --forced-colors only screen and (forced-colors: active);
+@custom-media --motion-no-preference (prefers-reduced-motion: no-preference);
+@custom-media --motion-reduce (prefers-reduced-motion: reduce);
+@custom-media --transparency-reduce (prefers-reduced-transparency: reduce);
+
+@custom-media --pointer-coarse only screen and (pointer: coarse);
+@custom-media --pointer-fine only screen and (pointer: fine);
+
+/* Responsiveness */
+@custom-media --orientation-landscape only screen and (min-aspect-ratio: 1/1);
+@custom-media --orientation-portrait only screen and (max-aspect-ratio: 1/1);
+
+/* Duplicated in helpers/breakpoints.js (BELOW_TABLET for <picture media>, FROM_TABLET for
+   `sizes`) — keep in sync. */
+@custom-media --breakpoint-below-tablet only screen and (width < 576px);
+@custom-media --breakpoint-from-tablet only screen and (width >= 576px);
+@custom-media --breakpoint-only-tablet only screen and (width >= 576px) and (width < 992px);
+
+/* --breakpoint-from-desktop is duplicated in helpers/breakpoints.js (FROM_DESKTOP) for `sizes`. */
+@custom-media --breakpoint-below-desktop only screen and (width < 992px);
+@custom-media --breakpoint-from-desktop only screen and (width >= 992px);
+@custom-media --breakpoint-only-desktop only screen and (width >= 992px) and (width < 1440px);
+
+@custom-media --breakpoint-below-desktop-large only screen and (width < 1440px);
+@custom-media --breakpoint-from-desktop-large only screen and (width >= 1440px);

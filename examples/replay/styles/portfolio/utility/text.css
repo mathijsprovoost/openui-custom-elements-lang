@@ -1,0 +1,37 @@
+@layer utility {
+  /* Wins over a component's own color, because @layer utility comes last: the footer's CV link keeps
+     .text-link's underline at rest in this color instead of the accent. */
+  .color-text-secondary {
+    color: var(--color-text-secondary);
+  }
+
+  .text-ellipsis {
+    max-width: 100%;
+    text-overflow: ellipsis;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+
+  .text-hover-underline {
+    text-decoration-thickness: var(--stroke-width-times-2);
+    text-underline-offset: 0.15em;
+    transition: text-decoration-color var(--transition-duration-default) var(--timing-function-default);
+
+    /* A <summary> is clickable as a whole, so hovering it underlines the text that names it (the
+       project card's title). */
+    &:where(:hover, .text-link),
+    :where(summary:hover) & {
+      text-decoration-color: rgb(from currentcolor r g b / 0.25);
+    }
+
+    &.text-link {
+      &:not(:hover) {
+        text-decoration-thickness: var(--stroke-width-base);
+      }
+
+      &:hover {
+        text-decoration-color: rgb(from currentcolor r g b / 0.35);
+      }
+    }
+  }
+}

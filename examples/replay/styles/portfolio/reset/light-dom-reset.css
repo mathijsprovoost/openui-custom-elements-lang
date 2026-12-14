@@ -1,0 +1,129 @@
+/* Document-scoped reset — rules that only apply in the light DOM and so don't
+   belong in shadow-reset.css (html/body/:root, lists, dialog, scroll pseudos). */
+@layer reset {
+  :root {
+    interpolate-size: allow-keywords;
+  }
+
+  html {
+    /* iOS Safari still requires the prefixed property; CSS is passthrough-copied (no autoprefixer). */
+    /* stylelint-disable-next-line property-no-vendor-prefix */
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    min-height: 100dvh;
+    font: inherit;
+  }
+
+  /* The corner shape too, or an image keeps round corners inside a superellipse wrapper and
+     shows what's behind it in each corner. */
+  picture,
+  img {
+    border-radius: inherit;
+    corner-shape: inherit;
+  }
+
+  input {
+    &:where([type="checkbox"], [type="radio"]) {
+      margin: 0;
+      cursor: pointer;
+    }
+  }
+
+  fieldset {
+    margin: 0;
+    border: 0;
+    padding: 0;
+    min-inline-size: 0;
+  }
+
+  legend {
+    /* Opt out of the UA "rendered legend" (drawn over the fieldset's top border) so the
+       legend lays out as a normal full-width block at the top of the fieldset. Safari
+       honors the float only while the fieldset is display: block — when the fieldset
+       itself is a flex/grid container, Safari ignores it and reverts to the rendered
+       legend (WebKit bug 172999). Fieldsets must therefore stay block-level and delegate
+       flex/grid layout to an inner wrapper; the wrapper clears the float below. */
+    float: left;
+    width: 100%;
+    padding: 0;
+
+    + * {
+      clear: both;
+    }
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    margin: 0;
+    font: inherit;
+    overflow-wrap: anywhere;
+  }
+
+  p {
+    margin: 0;
+  }
+
+  a {
+    color: inherit;
+    text-decoration-color: transparent;
+    text-decoration-thickness: 1px;
+
+    &[target="_blank"] {
+      &::after {
+        content: "" / "(opens in a new tab)";
+      }
+    }
+  }
+
+  ul,
+  ol {
+    margin: 0;
+    padding: 0;
+    list-style-type: "";
+  }
+
+  li {
+    &::marker {
+      content: "" / "";
+    }
+  }
+
+  dl,
+  dd,
+  figure {
+    margin: 0;
+  }
+
+  dialog {
+    margin: 0;
+    border: 0;
+    padding: 0;
+    width: auto;
+    height: auto;
+    max-width: none;
+    max-height: none;
+    background: none;
+  }
+
+  /* The *, ::before, ::after box-sizing rule in shadow-reset.css does not match
+     these generated pseudo-elements, so normalize them to border-box here too. */
+  ::scroll-button(*),
+  ::scroll-marker,
+  ::scroll-marker-group {
+    box-sizing: border-box;
+  }
+
+  ::scroll-button(*) {
+    background: none;
+    border: 0;
+  }
+}

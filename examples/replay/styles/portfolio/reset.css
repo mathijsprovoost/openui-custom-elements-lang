@@ -1,0 +1,5 @@
+/* Document-scoped reset — light-DOM-only rules that don't belong in shadow-reset.css. */
+@import "./reset/light-dom-reset.css";
+
+/* Element-level normalizations shared with web-component shadow roots. */
+@import "./reset/shadow-dom-reset.css";

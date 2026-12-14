@@ -1,0 +1,21 @@
+@layer base {
+  html {
+    background: var(--color-background-page);
+    color: var(--color-text-primary);
+    font: var(--font-body-normal);
+    letter-spacing: var(--letter-spacing-base);
+    scroll-behavior: smooth;
+    scroll-padding-bottom: var(--bottom-bar-height);
+    scroll-padding-top: var(--top-bar-height);
+    transition: background-color var(--transition-duration-default) var(--timing-function-default);
+  }
+
+  b,
+  strong {
+    font-weight: var(--font-weight-semibold);
+  }
+
+  img {
+    font: var(--font-caption-normal);
+  }
+}

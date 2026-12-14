@@ -1,0 +1,56 @@
+@layer component {
+  /* Fills its host, so the tiles in a row are as tall as the tallest. */
+  .stat {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-times-0_25);
+    height: 100%;
+    padding: var(--spacing-times-0_75);
+    background: var(--color-background-card);
+    border: var(--stroke-width-base) solid var(--color-border-divider-subtle);
+    border-radius: var(--border-radius-base-plus);
+  }
+
+  .stat__label {
+    font: var(--font-caption-normal);
+    color: var(--color-text-secondary);
+    overflow-wrap: anywhere;
+  }
+
+  .stat__value {
+    font: var(--font-heading-large);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Its own display would win over the `hidden` attribute's. */
+  .stat__change {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-times-0_25);
+    font: var(--font-caption-emphasis);
+    overflow-wrap: anywhere;
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  .stat__trend-icon {
+    flex-shrink: 0;
+    width: 14px;
+    height: auto;
+    aspect-ratio: 1;
+  }
+
+  .stat__change--down {
+    color: var(--color-text-error);
+  }
+
+  .stat__change--neutral {
+    color: var(--color-text-secondary);
+  }
+
+  .stat__change--up {
+    color: var(--color-text-success);
+  }
+}

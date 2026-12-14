@@ -1,0 +1,50 @@
+@layer tokens {
+  :root {
+    --font-body-normal: var(--font-weight-normal) var(--font-size-base) / var(--line-height-base)
+      var(--font-family-sans);
+    --font-body-normal-compact: var(--font-weight-normal) var(--font-size-base) / var(--line-height-compact)
+      var(--font-family-sans);
+    --font-body-normal-reduced: var(--font-weight-normal) var(--font-size-base) / var(--line-height-reduced)
+      var(--font-family-sans);
+    --font-body-normal-link: var(--font-body-normal);
+    --font-body-emphasis: var(--font-weight-semibold) var(--font-size-base) / var(--line-height-base)
+      var(--font-family-sans);
+    --font-body-emphasis-compact: var(--font-weight-semibold) var(--font-size-base) / var(--line-height-compact)
+      var(--font-family-sans);
+    --font-body-plus-normal: var(--font-weight-normal) var(--font-size-medium) / var(--line-height-relaxed)
+      var(--font-family-sans);
+    --font-body-plus-normal-compact: var(--font-weight-normal) var(--font-size-medium) / var(--line-height-compact)
+      var(--font-family-sans);
+    --font-body-plus-emphasis: var(--font-weight-semibold) var(--font-size-medium) / var(--line-height-relaxed)
+      var(--font-family-sans);
+    --font-body-plus-emphasis-compact: var(--font-weight-semibold) var(--font-size-medium) / var(--line-height-compact)
+      var(--font-family-sans);
+    --font-body-large-normal: var(--font-weight-normal) var(--font-size-large) / var(--line-height-base)
+      var(--font-family-sans);
+    --font-body-large-normal-compact: var(--font-weight-normal) var(--font-size-large) / var(--line-height-compact)
+      var(--font-family-sans);
+    --font-body-large-emphasis: var(--font-weight-semibold) var(--font-size-large) / var(--line-height-base)
+      var(--font-family-sans);
+    --font-caption-normal: var(--font-weight-normal) var(--font-size-small) / var(--line-height-compact)
+      var(--font-family-sans);
+    --font-caption-normal-link: var(--font-caption-normal);
+    --font-caption-emphasis: var(--font-weight-semibold) var(--font-size-small) / var(--line-height-compact)
+      var(--font-family-sans);
+    --font-input-normal: var(--font-weight-normal) var(--font-size-medium) / var(--line-height-base)
+      var(--font-family-sans);
+    --font-heading: var(--font-weight-semibold) var(--font-size-large) / var(--line-height-compact)
+      var(--font-family-sans);
+    --font-heading-display: var(--font-weight-semibold) var(--font-size-display) / var(--line-height-compact)
+      var(--font-family-sans);
+    --font-heading-large: var(--font-weight-semibold) var(--font-size-extra-large) / var(--line-height-compact)
+      var(--font-family-sans);
+    --font-tile: var(--font-weight-semibold) var(--font-size-medium-plus) / var(--line-height-base)
+      var(--font-family-sans);
+    --font-tile-medium: var(--font-weight-semibold) var(--font-size-medium) / var(--line-height-base)
+      var(--font-family-sans);
+    --font-ui-label-normal: var(--font-weight-normal) var(--font-size-tiny) / var(--line-height-minimal)
+      var(--font-family-sans);
+    --font-ui-label-emphasis: var(--font-weight-semibold) var(--font-size-tiny) / var(--line-height-minimal)
+      var(--font-family-sans);
+  }
+}

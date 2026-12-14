@@ -1,0 +1,22 @@
+/* The replay page's stylesheet: the portfolio's foundation for the document, and the components
+   the page's own controls use. */
+@import "./portfolio/cascade-layers.css";
+
+/* Before the files that use the breakpoint and forced-colors aliases. */
+@import "./portfolio/base/custom-media.css";
+
+@import "./portfolio/base/defaults.css";
+@import "./portfolio/base/fonts.css";
+@import "./portfolio/base/motion.css";
+@import "./portfolio/reset.css";
+@import "./portfolio/tokens.css";
+
+/* Registers --rich-text-em for the whole document: TextContent's shadow roots read it, and
+   @property is ignored in a shadow root's stylesheet. Its rules style nothing on this page. */
+@import "./portfolio/component/rich-text.css";
+
+@import "./components/button.css";
+@import "./components/field.css";
+@import "./components/icon.css";
+@import "./page/replay.css";
+@import "./tokens/example-tokens.css";

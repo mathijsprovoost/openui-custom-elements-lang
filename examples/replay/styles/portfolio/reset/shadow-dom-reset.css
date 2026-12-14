@@ -1,0 +1,47 @@
+/* Minimal reset for web-component shadow roots. The full reset.css is
+   document-scoped (html/body/:root rules that don't cross the shadow boundary);
+   this keeps only the element-level normalizations a component actually needs.
+   Consumed as a constructable stylesheet — see js/shared-stylesheets.js. */
+@layer reset {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  img,
+  svg,
+  picture,
+  video {
+    display: block;
+    max-width: 100%;
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    appearance: none;
+  }
+
+  /* letter-spacing apart from font: the shorthand doesn't reset it, and the UA sets it to normal on
+     form controls, so a button would drop the base spacing html sets */
+  button {
+    font: inherit;
+    letter-spacing: inherit;
+    color: inherit;
+    background: none;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+  }
+
+  svg {
+    fill: currentcolor;
+  }
+
+  :focus-visible {
+    outline: var(--outline-focus-visible);
+    outline-offset: var(--outline-offset-focus-visible);
+  }
+}

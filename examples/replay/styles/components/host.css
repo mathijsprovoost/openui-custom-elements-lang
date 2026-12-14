@@ -1,0 +1,8 @@
+@layer component {
+  /* An autonomous custom element is inline by default. Every shadow root adopts this sheet, so
+     `:host` is each element's own host: each draws a block that may shrink below its content. */
+  :host {
+    display: block;
+    min-width: 0;
+  }
+}

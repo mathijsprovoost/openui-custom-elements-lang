@@ -1,0 +1,21 @@
+import type { z } from "zod/v4";
+import type { InputSchema } from "../definitions.js";
+import { FieldElement } from "./field.js";
+
+const DEFAULT_TYPE = "text";
+
+/** A single-line text field: its value is stored as the user types, and checked on blur. */
+export class UiInput extends FieldElement<z.infer<typeof InputSchema>, HTMLInputElement> {
+  protected readonly componentType = "input";
+
+  constructor() {
+    super('<input class="field__control" id="control">');
+    this.control.addEventListener("input", () => this.setValue(this.control.value));
+    this.control.addEventListener("blur", () => this.validate());
+  }
+
+  protected updateControl() {
+    this.control.type = this.props.type ?? DEFAULT_TYPE;
+    this.control.placeholder = this.props.placeholder ?? "";
+  }
+}

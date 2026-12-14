@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>openui-custom-elements-lang: replay</title>
+    <!-- Before the first paint: the portfolio's tokens are keyed on data-theme -->
+    <script>
+      const darkQuery = matchMedia("(prefers-color-scheme: dark)");
+      const applyTheme = () => {
+        document.documentElement.dataset.theme = darkQuery.matches ? "dark" : "light";
+      };
+      applyTheme();
+      darkQuery.addEventListener("change", applyTheme);
+    </script>
+    <link rel="stylesheet" href="./styles/page.css">
+    <script type="module" src="./main.ts"></script>
+  </head>
+  <body>
+    <main class="replay">
+      <div class="replay__header">
+        <h1 class="replay__title">openui-custom-elements-lang</h1>
+        <p class="replay__lead">
+          An OpenUI Lang response streams into <code>&lt;openui-renderer&gt;</code>, which draws it as the page's own
+          custom elements, without a framework.
+        </p>
+      </div>
+
+      <section class="replay__source" aria-labelledby="source-title">
+        <h2 class="replay__heading" id="source-title">Response</h2>
+        <div class="field">
+          <label class="field__label" for="source">Source</label>
+          <div class="field__select">
+            <select class="field__control" id="source"></select>
+            <span class="field__caret icon" aria-hidden="true"></span>
+          </div>
+        </div>
+        <div class="field">
+          <label class="field__label" for="program">Program (edit or paste one to stream it)</label>
+          <textarea class="field__control field__control--textarea replay__program" id="program" rows="12" spellcheck="false"></textarea>
+        </div>
+        <div class="replay__controls">
+          <button class="button button--primary" id="play" type="button">Play</button>
+          <button class="button button--outline" id="restart" type="button">Restart</button>
+          <div class="field replay__speed">
+            <label class="field__label" for="speed">Speed</label>
+            <div class="field__select">
+              <select class="field__control" id="speed">
+                <option value="0.5">0.5×</option>
+                <option value="1" selected>1×</option>
+                <option value="2">2×</option>
+                <option value="4">4×</option>
+                <option value="instant">Instant</option>
+              </select>
+              <span class="field__caret icon" aria-hidden="true"></span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="replay__output" id="output" aria-labelledby="output-title">
+        <h2 class="replay__heading" id="output-title">Rendered</h2>
+        <openui-renderer></openui-renderer>
+      </section>
+
+      <section class="replay__events" aria-labelledby="events-title">
+        <h2 class="replay__heading" id="events-title">Events</h2>
+        <ol class="replay__log" id="event-log"></ol>
+        <h3 class="replay__subheading">State</h3>
+        <pre class="replay__state" id="state">{}</pre>
+      </section>
+    </main>
+  </body>
+</html>

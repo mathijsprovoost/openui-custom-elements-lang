@@ -7,9 +7,13 @@
     "moduleResolution": "Bundler",
     "noUncheckedIndexedAccess": true,
     "outDir": "dist",
+    "paths": {
+      "openui-custom-elements-lang": ["./src/index.ts"],
+      "openui-custom-elements-lang/define": ["./src/define.ts"]
+    },
     "skipLibCheck": true,
     "strict": true,
     "target": "ES2022"
   },
-  "include": ["src", "test"]
+  "include": ["examples", "src", "test"]
 }

@@ -1,0 +1,134 @@
+/* Registered as a length, so `1em` is computed where .rich-text declares it and inherits as pixels:
+   a heading, which has a font of its own, can then space itself in the surrounding text's em. */
+@property --rich-text-em {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0;
+}
+
+@layer component {
+  /* Stored HTML from data/*.json (a `body` rendered through `renderProse`), whose elements can't
+     carry classes of their own. Spaced with margins rather than a flex gap: a flex container starts
+     its own formatting context, so its text would stop wrapping around a float, like
+     `title-text-more`'s image. It takes its font from the caller (body text in a case block,
+     caption text in a project card), so the spacing and the list marks are in `em` and `lh` and
+     scale with it. At the 15px body size, 1em is a pixel under `--spacing-base`. */
+  .rich-text {
+    --rich-text-em: 1em;
+
+    overflow-wrap: anywhere;
+    text-wrap: pretty;
+
+    > * + *,
+    :where(li + li) {
+      margin-block-start: 1em;
+    }
+
+    /* The headings can't carry a class, hence the declarations are inlined here rather than reusing
+       the identical `.typography-heading` utility, which needs one. (The links do get the shared
+       classes, applied by `renderProse`.) Their own font doesn't follow the caller's, but the space
+       above them does: twice the surrounding text's em, 30px at the body size. */
+    :where(h1, h2, h3, h4, h5, h6) {
+      font: var(--font-heading);
+      letter-spacing: var(--letter-spacing-medium);
+
+      &:not(:first-child) {
+        margin-block-start: calc(var(--rich-text-em) * 2);
+      }
+    }
+
+    /* The mark sits in the indent the item reserves for it, at inline offset 0 with the text
+       starting at the padding edge: 1.6em is 24px at the body size. `::marker` takes no box offsets
+       of its own, so the mark is a `::before`; the reset already blanks the real marker. */
+    :where(li) {
+      position: relative;
+      padding-inline-start: 1.6em;
+
+      /* A nested list sits closer to its parent item, and its items closer to each other. `> li`
+         rather than `:where(li)`, so this outranks the 1em between items above by specificity. */
+      :where(ul, ol) {
+        margin-block-start: 0.5em;
+
+        > li + li {
+          margin-block-start: 0.5em;
+        }
+      }
+    }
+
+    /* One block for everything keyed on an enclosing list, so `:where(ul, ol)` is written once.
+       Inside it the nested context already means "inside another list", which is level 2 — so the
+       ring needs no ancestor selector of its own. `>` is load-bearing throughout: a descendant
+       combinator would give an `<ol>` nested in a `<ul>` bullets. */
+    :where(ul, ol) {
+      > li::before {
+        position: absolute;
+        inset-inline-start: 0;
+        color: var(--color-text-accent);
+      }
+
+      /* Level 2 — a ring rather than a disc. Bare `ul` rather than `:where(ul)` so this lands at
+         (0,1,3) against the disc's (0,1,2) below: the override is then a specificity fact, not a
+         source-order one, and the forced-colors block needs no counterpart. */
+      ul > li::before {
+        border: var(--stroke-width-base) solid currentcolor;
+        background: none;
+      }
+    }
+
+    /* Centered on the first line, whatever its height. 0.5em is 7.5px at the body size. */
+    :where(ul) > li::before {
+      content: "";
+      inset-block-start: calc(0.5lh - 0.25em);
+      width: 0.5em;
+      height: auto;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: currentcolor;
+    }
+
+    /* A counter of its own rather than the UA's `list-item`: `counters()` joins every counter of
+       that name in scope, so a rich text inside another list (a project card in its grid) numbered
+       its items "0.1.1.". The cost is `start`, `value` and `reversed`, which no data uses. The alt
+       text is empty because assistive tech already announces list position. */
+    :where(ol) {
+      counter-reset: rich-text-item;
+
+      > li {
+        counter-increment: rich-text-item;
+
+        &::before {
+          content: counter(rich-text-item) "." / "";
+          inset-block-start: 0;
+          font-weight: var(--font-weight-semibold);
+        }
+      }
+
+      /* A numbered list inside a numbered list: the parent's number joined with the item's,
+         without the trailing dot ("1.1" next to the level-1 "1."), and smaller. A numbered list
+         under a bullet has no parent number, so it keeps the "1." and the 1.6em column. "1.1" needs
+         a wider column: 2.2em, 33px at the body size, which still fits "1.10". Bare `ol` lands at
+         (0,1,3) against the level-1 number's (0,1,2). `1lh` in `line-height` is the item's own line
+         height, so the smaller number keeps the item's line box and stays on its line. */
+      ol > li {
+        padding-inline-start: 2.2em;
+
+        &::before {
+          content: counters(rich-text-item, ".") / "";
+          font-size: 0.85em;
+          line-height: 1lh;
+        }
+      }
+    }
+  }
+
+  @media (--forced-colors) {
+    /* The filled bullet is painted with `background`, which the UA replaces with a forced system
+       background — it would otherwise vanish. The level-2 ring needs no counterpart: it is a
+       `border`, which the UA remaps to the forced text color on its own, and its `background: none`
+       outranks this rule at (0,1,3), so it can't pick the fill back up. The ordered marker is
+       `color`-painted text and needs nothing. */
+    .rich-text :where(ul) > li::before {
+      background: CanvasText;
+    }
+  }
+}

@@ -1,0 +1,8 @@
+/* app-tokens.css uses @media (--breakpoint-*) custom-media queries; their
+   @custom-media definitions must be in this file's postcss scope to resolve.
+   custom-media.css emits no output (postcss consumes the @custom-media rules). */
+@import "./base/custom-media.css";
+
+@import "./tokens/app-tokens.css" layer(tokens);
+@import "./tokens/design-tokens.css" layer(tokens);
+@import "./tokens/typography-tokens.css";

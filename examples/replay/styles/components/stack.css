@@ -1,0 +1,20 @@
+@layer component {
+  /* The Vue example's gaps: 8px, 16px and 24px. */
+  .stack {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap);
+  }
+
+  .stack--gap-sm {
+    --gap: var(--spacing-times-0_5);
+  }
+
+  .stack--gap-md {
+    --gap: var(--spacing-base);
+  }
+
+  .stack--gap-lg {
+    --gap: var(--spacing-times-1_5);
+  }
+}

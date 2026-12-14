@@ -1,0 +1,79 @@
+@layer component {
+  .card {
+    position: relative;
+    padding: var(--block-padding);
+  }
+
+  /* The portfolio's card-background.css at rest, without the turn of its interactive variant: that
+     ring turns through a registered angle, and @property is ignored in a shadow root's stylesheet.
+     At an angle of 0 its gradient is these stops: the highlight mixes in by sin(0) = 0. */
+  .card-background {
+    position: absolute;
+    inset: 0;
+    background: var(--color-background-card);
+    border: 1px solid transparent;
+    border-radius: var(--border-radius-card);
+    corner-shape: var(--corner-shape-card);
+    box-shadow: var(--shadow-card);
+    pointer-events: none;
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset: calc(var(--stroke-width-base) * -1);
+      border: var(--stroke-width-base) solid transparent;
+      border-radius: inherit;
+      corner-shape: inherit;
+      background: conic-gradient(
+          var(--color-border-divider),
+          var(--color-border-divider-subtle),
+          var(--color-border-divider),
+          var(--color-border-divider),
+          var(--color-border-divider)
+        )
+        border-box;
+      mask: var(--mask-border-ring);
+      mask-composite: exclude;
+      opacity: 0.5;
+    }
+  }
+
+  /* Positioned, so they paint above the absolutely positioned background. */
+  .card__header,
+  .card__content {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .card__header {
+    gap: var(--spacing-times-0_25);
+    margin-block-end: var(--spacing-base);
+  }
+
+  .card__title {
+    font: var(--font-heading);
+    letter-spacing: var(--letter-spacing-medium);
+    text-wrap: pretty;
+  }
+
+  .card__description {
+    font: var(--font-caption-normal);
+    color: var(--color-text-secondary);
+    overflow-wrap: anywhere;
+  }
+
+  .card__content {
+    gap: var(--spacing-base);
+  }
+
+  @media (--forced-colors) {
+    .card-background {
+      background: Canvas;
+
+      &::after {
+        content: none;
+      }
+    }
+  }
+}

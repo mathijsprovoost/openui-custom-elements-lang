@@ -1,0 +1,98 @@
+@layer component {
+  /* After the portfolio's button.css, with a minimum height instead of its fixed 40px, so a long
+     label wraps onto more lines. OpenUI's three variants map as: primary is the portfolio's primary,
+     outline its secondary (an outlined button), and secondary a fill in the chip background, which
+     the portfolio has no button for. */
+  .button {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    max-width: 100%;
+    min-height: 40px;
+    padding: var(--spacing-times-0_5) var(--spacing-base);
+    border-radius: var(--border-radius-base);
+    font: var(--font-body-emphasis);
+    overflow-wrap: anywhere;
+    text-align: start;
+    text-decoration: none;
+
+    &[disabled] {
+      cursor: not-allowed;
+    }
+  }
+
+  .button--primary {
+    background: var(--color-background-button);
+    color: var(--color-text-inverted);
+    text-shadow: var(--shadow-button-text);
+    transition:
+      background-color var(--transition-duration-default) var(--timing-function-default),
+      color var(--transition-duration-default) var(--timing-function-default);
+
+    /* Gradient stroke via mask, not border-image: border-image ignores
+       border-radius and would render square corners on this rounded button. */
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      border: var(--stroke-width-base) solid transparent;
+      background: var(--gradient-primary-button-stroke) border-box;
+      mask: var(--mask-border-ring);
+      mask-composite: exclude;
+    }
+
+    &:hover {
+      background: var(--color-background-button-hover);
+    }
+
+    &[disabled] {
+      text-shadow: none;
+
+      &::after {
+        background: var(--gradient-disabled-button-stroke) border-box;
+      }
+
+      &,
+      &:where(:hover) {
+        background: var(--color-background-disabled);
+      }
+    }
+  }
+
+  .button--outline,
+  .button--secondary {
+    border: var(--stroke-width-base) solid var(--color-border-button);
+    transition:
+      background-color var(--transition-duration-default) var(--timing-function-default),
+      border-color var(--transition-duration-default) var(--timing-function-default),
+      color var(--transition-duration-default) var(--timing-function-default);
+
+    &[disabled] {
+      &,
+      &:where(:hover) {
+        border-color: var(--color-border-divider);
+        color: var(--color-text-disabled);
+      }
+    }
+  }
+
+  .button--outline {
+    color: var(--color-text-accent);
+
+    &:hover {
+      border-color: var(--color-text-primary);
+      color: var(--color-text-primary);
+    }
+  }
+
+  .button--secondary {
+    background: var(--color-background-chip);
+    border-color: transparent;
+    color: var(--color-text-primary);
+
+    &:hover {
+      border-color: var(--color-border-divider);
+    }
+  }
+}

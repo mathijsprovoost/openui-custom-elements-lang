@@ -1,0 +1,96 @@
+:root {
+  --app-width: 100vw;
+  --app-width-half: 50vw;
+  --app-height: 100vh;
+
+  --pointer-center-x: 0px;
+  --pointer-center-y: 0px;
+  --pointer-x: 50%;
+  --pointer-y: 50%;
+
+  --bottom-bar-height: 72px;
+
+  --circle-button-width: 40px;
+
+  --footer-height: 214px;
+
+  --input-field-height: 40px;
+
+  --logo-width: 48px;
+  --logo-height: 58px;
+
+  --page-header-curve-depth-bottom: calc(var(--page-header-height) * 0.05);
+  --page-header-curve-depth-top: calc(var(--page-header-height) * 0.025);
+  --page-header-height: clamp(200px, 30vw, 400px);
+  --page-header-padding-block-start: var(--spacing-base);
+  --page-header-padding-block-end: var(--spacing-times-0_5);
+
+  /* Ring circumference: π × the 46px stroke-centre diameter (the 48px box less the 2px
+     inner stroke) — also read by the page-progress-indicator-fill keyframe */
+  --page-progress-indicator-length: calc(pi * 46px);
+
+  --top-bar-height: 74px;
+  --top-bar-top: 8px;
+
+  --container-gap: var(--spacing-times-1_5);
+  --container-max-width: 576px;
+  --container-padding-inline-start: var(--spacing-base);
+  --container-padding: 0 var(--container-padding-inline-start);
+
+  --body-padding: var(--top-bar-height) 0 var(--bottom-bar-height);
+  --page-container-padding: var(--spacing-base) var(--container-padding-inline-start) 0;
+
+  --block-padding-inline: var(--spacing-base);
+  --block-padding-block: var(--spacing-base);
+  --block-padding: var(--block-padding-block) var(--block-padding-inline);
+  --block-padding-block-large: var(--spacing-times-3);
+
+  --increase-hit-area-inset: 0px;
+
+  /* Cuts out the padding box so only the border ring shows — pair with mask-composite: exclude */
+  --mask-border-ring: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
+
+  --outline-focus-visible: 2px solid currentcolor;
+  --outline-offset-focus-visible: 2px;
+
+  /* High-contrast focus-visible ring (fixed colors, not theme-responsive) — see .focus-visible-donut */
+  --outline-focus-visible-donut: 6px double #000;
+  --shadow-focus-visible-donut: 0 0 0 4px #fff;
+
+  --overlay-navigation-fadein-location: calc(
+      100% - var(--container-padding-inline-start) - (var(--circle-button-width) / 2)
+    )
+    calc(var(--top-bar-top) + (var(--circle-button-width) / 2));
+
+  --timing-function-ease-in-1: cubic-bezier(0.655, 0, 0.89, 1);
+  --timing-function-ease-in-out-1: cubic-bezier(0.12, 0.42, 0.93, 0.65);
+  --timing-function-ease-out-1: cubic-bezier(0.22, 1.03, 0.69, 0.97);
+  --timing-function-default: var(--timing-function-ease-out-1);
+
+  --transition-duration-short: 0.075s;
+  --transition-duration-default: 0.15s;
+  --transition-duration-medium: 0.35s;
+  --transition-duration-long: 1s;
+  --transition-duration-longer: 1.5s;
+  --transition-delay-stagger: 0.1s;
+
+  --z-index-top-bar: 10;
+  --z-index-bottom-bar: calc(var(--z-index-top-bar) - 1);
+  --z-index-skip-link: calc(var(--z-index-top-bar) + 1);
+
+  @media (--breakpoint-from-tablet) {
+    --footer-height: 162px;
+  }
+
+  @media (--breakpoint-from-desktop) {
+    --container-max-width: 1048px;
+  }
+
+  @media (--breakpoint-from-desktop-large) {
+    --container-gap: var(--spacing-times-2);
+    --container-max-width: 1408px;
+    --block-padding-block: var(--spacing-times-1_5);
+    --block-padding-block-large: var(--spacing-times-4);
+    --block-padding-inline: var(--spacing-times-1_5);
+  }
+}

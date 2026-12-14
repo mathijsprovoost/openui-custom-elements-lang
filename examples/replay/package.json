@@ -1,0 +1,7 @@
+{
+  "description": "The replay example. Its own package only so bundlers keep its side-effect imports: the root package.json marks everything but the define entry as side-effect free.",
+  "name": "openui-custom-elements-lang-replay",
+  "private": true,
+  "sideEffects": true,
+  "type": "module"
+}

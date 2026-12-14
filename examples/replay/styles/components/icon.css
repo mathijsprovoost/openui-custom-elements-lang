@@ -1,0 +1,9 @@
+@layer component {
+  /* A Phosphor icon, drawn inline: the SVG has a viewBox but no size, so it fills its box. */
+  .icon {
+    svg {
+      width: 100%;
+      height: 100%;
+    }
+  }
+}

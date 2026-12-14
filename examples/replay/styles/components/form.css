@@ -1,0 +1,14 @@
+@layer component {
+  .form,
+  .form__fields {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-base);
+  }
+
+  .form__buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-times-0_5);
+  }
+}

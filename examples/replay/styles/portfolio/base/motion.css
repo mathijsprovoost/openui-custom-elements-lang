@@ -1,0 +1,30 @@
+@media (--motion-reduce) {
+  * {
+    scroll-behavior: auto;
+
+    &,
+    &::before,
+    &::after {
+      animation: none;
+      transition: none;
+    }
+  }
+}
+
+@view-transition {
+  navigation: auto;
+}
+
+@media (--motion-no-preference) {
+  ::view-transition-group(root) {
+    animation-duration: var(--transition-duration-medium);
+  }
+
+  ::view-transition-old(root) {
+    animation: fadeout var(--transition-duration-medium) linear;
+  }
+
+  ::view-transition-new(root) {
+    animation: fadein var(--transition-duration-medium) linear;
+  }
+}

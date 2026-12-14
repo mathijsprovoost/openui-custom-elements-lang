@@ -1,0 +1,70 @@
+@layer component {
+  /* Used by the elements' fields and by the replay page's own controls. */
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-times-0_5);
+  }
+
+  .field__label {
+    font: var(--font-body-emphasis-compact);
+    overflow-wrap: anywhere;
+  }
+
+  /* The UA sets form controls to `letter-spacing: normal`, and the reset undoes it for buttons
+     only. The block padding centers one line in the 40px field height, less the 2px of border. */
+  .field__control {
+    width: 100%;
+    min-height: var(--input-field-height);
+    padding: calc((var(--input-field-height) - 2px - 1lh) / 2) var(--spacing-times-0_75);
+    background: var(--color-background-input);
+    border: var(--stroke-width-base) solid var(--color-border-divider);
+    border-radius: var(--border-radius-base);
+    font: var(--font-input-normal);
+    letter-spacing: var(--letter-spacing-base);
+    color: inherit;
+
+    &::placeholder {
+      color: var(--color-text-secondary);
+    }
+
+    &:disabled {
+      background: var(--color-background-input-disabled);
+      color: var(--color-text-disabled);
+      cursor: not-allowed;
+    }
+
+    &[aria-invalid="true"] {
+      border-color: var(--color-border-error);
+    }
+  }
+
+  .field__control--textarea {
+    resize: vertical;
+  }
+
+  /* Room for the caret at the end of the select. */
+  .field__select {
+    position: relative;
+
+    .field__control {
+      padding-inline-end: var(--spacing-times-2);
+    }
+  }
+
+  .field__caret {
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-end: var(--spacing-times-0_75);
+    width: var(--spacing-base);
+    height: auto;
+    aspect-ratio: 1;
+    translate: 0 -50%;
+    pointer-events: none;
+  }
+
+  .field__error {
+    font: var(--font-caption-normal);
+    color: var(--color-text-error);
+  }
+}
