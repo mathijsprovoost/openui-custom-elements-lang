@@ -1,4 +1,4 @@
-import type { EvaluationContext, Store } from "@openuidev/lang-core";
+import { resolveStateField, type EvaluationContext, type StateField, type Store } from "@openuidev/lang-core";
 import type { RendererTree, RendererView, TriggerAction } from "@openuidev/lang-core/runtime";
 
 /**
@@ -19,6 +19,12 @@ export interface OpenUIHandle {
   /** Persist a component's default; gated inside, so it is safe to call on every update. */
   readonly applyDefault: RendererView["applyDefault"];
   /**
+   * Report an error the renderer cannot catch (one thrown later than the element's constructor
+   * and `props` setter, such as in an async update), or clear it with null. Ignored while
+   * streaming, as the runtime ignores every render error then.
+   */
+  reportError(element: Element, error: unknown): void;
+  /**
    * Called after a render that changed streaming, query loading, the store or query results. Not
    * called for chunks that only change text, so state readers stay idle while a reply streams.
    * Returns the unsubscribe function: call it in `disconnectedCallback`.
@@ -26,15 +32,21 @@ export interface OpenUIHandle {
   subscribe(listener: () => void): () => void;
 }
 
-/** The renderer's side of a handle: the handle, and a call to run after every render pass. */
+/** The renderer's side of a handle. */
 export interface HandleControl {
   readonly handle: OpenUIHandle;
-  /** Notify the subscribers when anything they read changed since the last call. */
-  rendered(): void;
+  /**
+   * Run after every render: notifies the subscribers when anything they read changed since the
+   * last call, and returns whether it did.
+   */
+  rendered(): boolean;
 }
 
 /** A handle over the renderer's latest output. `current` returns null before the first render. */
-export const createHandle = (current: () => { tree: RendererTree; view: RendererView } | null): HandleControl => {
+export const createHandle = (
+  current: () => { tree: RendererTree; view: RendererView } | null,
+  reportError: OpenUIHandle["reportError"],
+): HandleControl => {
   const listeners = new Set<() => void>();
   let lastKey: unknown[] = [];
 
@@ -61,6 +73,7 @@ export const createHandle = (current: () => { tree: RendererTree; view: Renderer
     getFieldValue: (...args) => view().getFieldValue(...args),
     setFieldValue: (...args) => view().setFieldValue(...args),
     applyDefault: (...args) => view().applyDefault(...args),
+    reportError,
     subscribe(listener) {
       listeners.add(listener);
       return () => {
@@ -71,7 +84,7 @@ export const createHandle = (current: () => { tree: RendererTree; view: Renderer
 
   const rendered = () => {
     const out = current();
-    if (!out) return;
+    if (!out) return false;
     const { tree, view: latest } = out;
     const key = [
       latest.isStreaming,
@@ -79,10 +92,72 @@ export const createHandle = (current: () => { tree: RendererTree; view: Renderer
       latest.store.getSnapshot(),
       latest.queryManager.getSnapshot(),
     ];
-    if (key.length === lastKey.length && key.every((part, i) => Object.is(part, lastKey[i]))) return;
+    if (key.length === lastKey.length && key.every((part, i) => Object.is(part, lastKey[i]))) return false;
     lastKey = key;
     for (const listener of [...listeners]) listener();
+    return true;
   };
 
   return { handle, rendered };
+};
+
+// ─── Forms and fields ───
+
+/**
+ * An element that draws a Form component. It sets `formName` to its `name` prop, and the fields
+ * drawn inside it (slotted, or in its shadow root) belong to that form.
+ */
+export interface OpenUIFormElement extends HTMLElement {
+  formName?: string;
+}
+
+/** The parent element, or the host when `element` is the top of a shadow root. */
+const parentOf = (element: Element): Element | null =>
+  element.parentElement ?? (element.getRootNode() as Partial<ShadowRoot>).host ?? null;
+
+/**
+ * The name of the form `element` is drawn in: the `formName` of the nearest ancestor that sets
+ * one, crossing shadow roots. Undefined outside a form.
+ */
+export const formNameOf = (element: Element): string | undefined => {
+  for (let current = parentOf(element); current; current = parentOf(current)) {
+    const { formName } = current as OpenUIFormElement;
+    if (typeof formName === "string") return formName;
+  }
+  return undefined;
+};
+
+/**
+ * A component's field: bound to a `$variable` when `value` is a binding (a prop marked with
+ * `reactive()`), else a form field under the form the element is drawn in (`formNameOf`). As
+ * vue-lang's `useStateField`, without tracking: call it again when `props` change and from an
+ * `openui.subscribe` listener, and read `value` from the new result.
+ *
+ * `componentType` is stored with a form field's value (`{ value, componentType }`), so the app can
+ * tell fields apart; a binding stores the plain value.
+ *
+ * @example
+ * ```ts
+ * const field = stateField(this, this.props.name, this.props.value, "input");
+ * input.value = String(field.value ?? "");
+ * input.oninput = () => field.setValue(input.value);
+ * ```
+ */
+export const stateField = <T = unknown>(
+  element: Element & { openui?: OpenUIHandle },
+  name: string,
+  value?: unknown,
+  componentType?: string,
+): StateField<T> => {
+  const handle = element.openui;
+  if (!handle) throw new Error("openui: stateField needs an element the renderer drew");
+  const formName = formNameOf(element);
+  return resolveStateField<T>(
+    name,
+    value,
+    handle.store,
+    handle.evaluationContext,
+    (fieldName) => handle.getFieldValue(formName, fieldName),
+    (fieldName, next) => handle.setFieldValue(formName, componentType, fieldName, next),
+  );
 };

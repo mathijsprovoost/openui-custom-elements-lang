@@ -12,9 +12,16 @@
  *   type at a position replaces the element; the same type updates it in place.
  * - A node the chunk left unchanged (`rendersSame`) is skipped with its whole subtree: its element
  *   keeps the props object it has, and is not touched.
+ * - Error boundary per element, as react-lang's and vue-lang's: when the element's constructor or
+ *   its `props` setter throws, the element keeps its last good props (or, never created, the
+ *   position draws nothing) and the error goes to the runtime (`setRenderError`, which ignores it
+ *   while streaming). It retries when a different node arrives or the epoch changes (streaming
+ *   ended, or the store or query results changed). Errors thrown later, such as in an async
+ *   update or in `connectedCallback`, never reach the renderer: elements report them through
+ *   `openui.reportError`.
  */
 import { isElementNode, type ElementNode } from "@openuidev/lang-core";
-import { rendersSame } from "@openuidev/lang-core/runtime";
+import { rendersSame, type RenderFailure } from "@openuidev/lang-core/runtime";
 import type { OpenUIHandle } from "./context.js";
 import type { Library } from "./library.js";
 import { slotPropsOf } from "./slots.js";
@@ -39,15 +46,32 @@ export interface OpenUIElement extends HTMLElement {
 /** What the renderer needs to draw nodes. */
 export interface MountContext {
   readonly document: Document;
+  /** Changes when streaming ends or starts, or the store or query results change: failed elements retry. */
+  epoch: number;
+  /** The positions that failed and wait for a retry. While any do, a new epoch walks unchanged subtrees too. */
+  readonly failures: Set<object>;
   readonly handle: OpenUIHandle;
   readonly library: Library;
+  /** The runtime's render-error channel: set or clear (null) one owner's failure. */
+  readonly setRenderError: (owner: object, failure: RenderFailure | null) => void;
 }
 
 /** One node drawn as an element, with what it rendered into its slots, by prop name. */
 interface RenderedElement {
   readonly host: OpenUIElement;
+  /** The node the element shows: the last one it took without throwing. */
   node: ElementNode;
   readonly slots: Map<string, Rendered[]>;
+  /** The node whose props the element threw on, and the epoch it threw in; null when none did. */
+  failed: { epoch: number; node: ElementNode } | null;
+  /** The epoch the element was last visited in. */
+  epoch: number;
+}
+
+/** A position whose element threw while it was created: it draws nothing until a retry succeeds. */
+interface RenderedFailure {
+  readonly epoch: number;
+  readonly failed: ElementNode;
 }
 
 /** Text drawn among an element's slotted children. */
@@ -56,15 +80,26 @@ interface RenderedText {
   text: string;
 }
 
-/** What one position renders: an element, text, or nothing (null, or a component not in the library). */
-export type Rendered = RenderedElement | RenderedText | null;
+/** What one position renders: an element, text, a failure, or nothing (null, or a component not in the library). */
+export type Rendered = RenderedElement | RenderedText | RenderedFailure | null;
 
 /** Nodes the renderer created. Only these are moved or removed: an element's own children stay. */
 const managed = new WeakSet<Node>();
 
+/** The component name of each element the renderer drew, for the errors it reports. */
+const componentNames = new WeakMap<Element, string>();
+
 const isRenderedElement = (item: Rendered): item is RenderedElement => item !== null && "host" in item;
 
-const domOf = (item: RenderedElement | RenderedText): Node => ("host" in item ? item.host : item.dom);
+const isRenderedFailure = (item: Rendered): item is RenderedFailure => item !== null && "failed" in item && !("host" in item);
+
+const domOf = (item: Rendered): Node | null => {
+  if (!item || isRenderedFailure(item)) return null;
+  return "host" in item ? item.host : item.dom;
+};
+
+/** The library component an element the renderer drew draws, or its tag name. */
+export const componentNameOf = (element: Element): string => componentNames.get(element) ?? element.localName;
 
 const slotName = (prop: string): string | undefined => (prop === DEFAULT_SLOT_PROP ? undefined : prop);
 
@@ -88,9 +123,24 @@ const reapplyProperties = (host: OpenUIElement) => {
   }
 };
 
-/** Remove what a position rendered from the DOM. */
-export const removeItem = (item: Rendered) => {
-  if (item) (domOf(item) as ChildNode).remove();
+/** Clear the errors reported for what a position rendered, its slotted content included. */
+const clearErrors = (item: Rendered, context: MountContext) => {
+  if (isRenderedFailure(item)) {
+    context.failures.delete(item);
+    context.setRenderError(item, null);
+    return;
+  }
+  if (!isRenderedElement(item)) return;
+  if (item.failed) context.failures.delete(item);
+  context.setRenderError(item, null);
+  context.setRenderError(item.host, null);
+  for (const items of item.slots.values()) for (const child of items) clearErrors(child, context);
+};
+
+/** Remove what a position rendered from the DOM, and clear its errors. */
+export const removeItem = (item: Rendered, context: MountContext) => {
+  clearErrors(item, context);
+  (domOf(item) as ChildNode | null)?.remove();
 };
 
 /**
@@ -105,8 +155,8 @@ export const placeChildren = (parent: Node, items: Rendered[]) => {
   };
   let cursor = nextManaged(parent.firstChild);
   for (const item of items) {
-    if (!item) continue;
     const dom = domOf(item);
+    if (!dom) continue;
     if (dom === cursor) {
       cursor = nextManaged(cursor.nextSibling);
       continue;
@@ -149,11 +199,11 @@ const renderSlots = (rendered: RenderedElement, context: MountContext) => {
       prop,
       items.map((item, i) => renderItem(previous[i] ?? null, item, slot, context)),
     );
-    previous.slice(items.length).forEach(removeItem);
+    for (const stale of previous.slice(items.length)) removeItem(stale, context);
   }
   for (const [prop, items] of rendered.slots) {
     if (filled.has(prop)) continue;
-    items.forEach(removeItem);
+    for (const stale of items) removeItem(stale, context);
     rendered.slots.delete(prop);
   }
   placeChildren(rendered.host, [...rendered.slots.values()].flat());
@@ -163,30 +213,75 @@ const createElement = (
   node: ElementNode,
   slot: string | undefined,
   context: MountContext,
-): RenderedElement | null => {
+): RenderedElement | RenderedFailure | null => {
   const tag = context.library.components[node.typeName]?.component;
   if (!tag) return null;
-  const host = context.document.createElement(tag) as OpenUIElement;
-  managed.add(host);
-  if (slot !== undefined) host.slot = slot;
-  const rendered: RenderedElement = { host, node, slots: new Map() };
-  host.openui = context.handle;
-  host.statementId = node.statementId;
-  // Children first, so an element that reads its slotted content when it gets props finds it
-  renderSlots(rendered, context);
-  host.props = node.props;
-  if (!customElements.get(tag)) {
-    void customElements.whenDefined(tag).then(() => reapplyProperties(host));
+  let rendered: RenderedElement | null = null;
+  try {
+    const host = context.document.createElement(tag) as OpenUIElement;
+    managed.add(host);
+    componentNames.set(host, node.typeName);
+    if (slot !== undefined) host.slot = slot;
+    rendered = { epoch: context.epoch, failed: null, host, node, slots: new Map() };
+    host.openui = context.handle;
+    host.statementId = node.statementId;
+    // Children first, so an element that reads its slotted content when it gets props finds it
+    renderSlots(rendered, context);
+    host.props = node.props;
+    if (!customElements.get(tag)) {
+      void customElements.whenDefined(tag).then(() => reapplyProperties(host));
+    }
+    return rendered;
+  } catch (error) {
+    removeItem(rendered, context);
+    const failure: RenderedFailure = { epoch: context.epoch, failed: node };
+    context.failures.add(failure);
+    context.setRenderError(failure, { component: node.typeName, error });
+    return failure;
   }
-  return rendered;
 };
 
+/** Whether a failed node must be tried again: another node arrived, or the epoch changed. */
+const shouldRetry = (failed: ElementNode, epoch: number, node: ElementNode, context: MountContext) =>
+  epoch !== context.epoch || !rendersSame(failed, node);
+
 const updateElement = (rendered: RenderedElement, node: ElementNode, context: MountContext) => {
-  if (rendersSame(rendered.node, node)) return;
+  const isUnchanged = rendered.failed
+    ? !shouldRetry(rendered.failed.node, rendered.failed.epoch, node, context)
+    : rendersSame(rendered.node, node);
+  const isNewEpoch = rendered.epoch !== context.epoch;
+  rendered.epoch = context.epoch;
+  if (isUnchanged) {
+    // A failure below may retry in the new epoch: walk the slots, which sets no props
+    if (isNewEpoch && context.failures.size > 0) renderSlots(rendered, context);
+    return;
+  }
+  const good = rendered.node;
   rendered.node = node;
   if (rendered.host.statementId !== node.statementId) rendered.host.statementId = node.statementId;
   renderSlots(rendered, context);
-  rendered.host.props = node.props;
+  try {
+    rendered.host.props = node.props;
+  } catch (error) {
+    // Show the last good node again, slots included, and report the failure
+    rendered.failed = { epoch: context.epoch, node };
+    context.failures.add(rendered);
+    rendered.node = good;
+    rendered.host.statementId = good.statementId;
+    renderSlots(rendered, context);
+    try {
+      rendered.host.props = good.props;
+    } catch {
+      // The last good props throw now too: the element keeps whatever it shows
+    }
+    context.setRenderError(rendered, { component: node.typeName, error });
+    return;
+  }
+  if (rendered.failed) {
+    rendered.failed = null;
+    context.failures.delete(rendered);
+    context.setRenderError(rendered, null);
+  }
 };
 
 /**
@@ -204,18 +299,21 @@ export const renderItem = (
       updateElement(previous, value, context);
       return previous;
     }
-    removeItem(previous);
+    if (isRenderedFailure(previous) && !shouldRetry(previous.failed, previous.epoch, value, context)) {
+      return previous;
+    }
+    removeItem(previous, context);
     return createElement(value, slot, context);
   }
   if (typeof value === "string" || typeof value === "number" || typeof value === "boolean") {
     const text = String(value);
-    if (previous && !isRenderedElement(previous)) {
+    if (previous && !isRenderedElement(previous) && !isRenderedFailure(previous)) {
       updateText(previous, text);
       return previous;
     }
-    removeItem(previous);
+    removeItem(previous, context);
     return createText(text, slot, context);
   }
-  removeItem(previous);
+  removeItem(previous, context);
   return null;
 };

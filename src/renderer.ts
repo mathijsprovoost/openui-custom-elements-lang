@@ -16,7 +16,7 @@ import {
 } from "@openuidev/lang-core/runtime";
 import { createHandle, type OpenUIHandle } from "./context.js";
 import type { Library } from "./library.js";
-import { placeChildren, removeItem, renderItem, type MountContext, type Rendered } from "./mount.js";
+import { componentNameOf, placeChildren, removeItem, renderItem, type MountContext, type Rendered } from "./mount.js";
 
 /** What a message renders. */
 export interface RendererInputs {
@@ -72,8 +72,20 @@ export const createRenderer = (
   let root: Rendered = null;
   let pending: Promise<void> | null = null;
 
-  const control = createHandle(() => out);
-  let context: MountContext = { document, handle: control.handle, library: current.library };
+  const setRenderError: MountContext["setRenderError"] = (owner, failure) => runtime?.setRenderError(owner, failure);
+  const control = createHandle(
+    () => out,
+    (element, error) => setRenderError(element, error === null ? null : { component: componentNameOf(element), error }),
+  );
+  const contextFor = (library: Library): MountContext => ({
+    document,
+    epoch: 0,
+    failures: new Set(),
+    handle: control.handle,
+    library,
+    setRenderError,
+  });
+  let context = contextFor(current.library);
 
   const schedule = () => {
     if (isDestroyed || pending) return;
@@ -84,7 +96,7 @@ export const createRenderer = (
   };
 
   const clear = () => {
-    removeItem(root);
+    removeItem(root, context);
     root = null;
   };
 
@@ -95,7 +107,7 @@ export const createRenderer = (
     clear();
     isMounted = false;
     runtimeLibrary = library;
-    context = { document, handle: control.handle, library };
+    context = contextFor(library);
     const created = createRendererRuntime({
       library,
       initialState: () => current.initialState,
@@ -107,7 +119,10 @@ export const createRenderer = (
     return created;
   };
 
+  // Draw the latest render. A change subscribers see (streaming, store, queries) is a new epoch,
+  // in which elements that failed try again.
   const draw = () => {
+    if (control.rendered()) context.epoch++;
     root = renderItem(root, out?.tree.root ?? null, undefined, context);
     placeChildren(container, [root]);
   };
@@ -126,7 +141,6 @@ export const createRenderer = (
     // What the commit changed (state defaults, queries registered) renders now, not a task later
     out = active.render(response, isStreaming);
     draw();
-    control.rendered();
   };
 
   schedule();
