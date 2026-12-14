@@ -1,0 +1,261 @@
+@keyframes fadein {
+  from {
+    visibility: hidden;
+    opacity: 0;
+  }
+
+  to {
+    visibility: visible;
+    opacity: 1;
+  }
+}
+
+@keyframes fadeout {
+  from {
+    visibility: visible;
+    opacity: 1;
+  }
+
+  to {
+    visibility: hidden;
+    opacity: 0;
+  }
+}
+
+/* No visibility in the keyframes: a visibility: hidden from-frame makes the
+   animating subtree unfocusable, refusing focus placed during the animation
+   (the UA focusing the selected option on keyboard picker-open, or a script
+   focusing a just-revealed field). opacity: 0 already covers the appearance. */
+@keyframes growin-down {
+  from {
+    height: 0;
+    opacity: 0;
+    overflow: hidden;
+  }
+
+  to {
+    height: max-content;
+    opacity: 1;
+    overflow: hidden;
+  }
+}
+
+@keyframes slidein-down {
+  from {
+    visibility: hidden;
+    translate: 0 -100%;
+  }
+
+  to {
+    visibility: visible;
+    translate: 0;
+  }
+}
+
+@keyframes slidein-up {
+  from {
+    visibility: hidden;
+    translate: 0 100%;
+  }
+
+  to {
+    visibility: visible;
+    translate: 0;
+  }
+}
+
+@keyframes slidein-down-tooltip {
+  from {
+    visibility: hidden;
+    opacity: 0;
+    translate: 0 calc(-1 * var(--spacing-times-0_5));
+  }
+
+  to {
+    visibility: visible;
+    opacity: 1;
+    translate: 0;
+  }
+}
+
+@keyframes slidein-up-tooltip {
+  from {
+    visibility: hidden;
+    opacity: 0;
+    translate: 0 var(--spacing-times-0_5);
+  }
+
+  to {
+    visibility: visible;
+    opacity: 1;
+    translate: 0;
+  }
+}
+
+/* slidein-up-tooltip without visibility, for content revealed on scroll: a visibility: hidden
+   from-frame would make it unfocusable, so Tab would skip what hasn't scrolled into view yet. */
+@keyframes slidein-up-reveal {
+  from {
+    opacity: 0;
+    translate: 0 var(--spacing-times-0_5);
+  }
+
+  to {
+    opacity: 1;
+    translate: 0;
+  }
+}
+
+/* Slides in from a quarter of its width to the right, 4% past its place, and slowly back, the same
+   overshoot as flipin-y's, fading in by 40%. For an element inside a clip, which cuts off the
+   quarter that starts outside it. A horizontal blur eases off by the overshoot: the SVG filters in
+   layout/base.eta, in steps, because a url() filter can't be interpolated. The element can swap
+   the two blurs through --slide-blur-strong and --slide-blur-weak (image.css halves them for the
+   smaller mobile portrait, since a filter's blur is in pixels, not relative to the element). */
+@keyframes slidein-left-reveal {
+  0% {
+    filter: var(--slide-blur-strong, url("#slide-blur-16"));
+    opacity: 0;
+    translate: 25% 0;
+  }
+
+  20% {
+    filter: var(--slide-blur-weak, url("#slide-blur-8"));
+  }
+
+  40% {
+    filter: var(--slide-blur-strong, url("#slide-blur-16"));
+    opacity: 1;
+  }
+
+  60% {
+    filter: none;
+    translate: -4% 0;
+  }
+
+  100% {
+    translate: 0;
+  }
+}
+
+/* No to-frame, so the border ends at the element's own color. */
+@keyframes border-fadein {
+  from {
+    border-color: transparent;
+  }
+}
+
+/* Grows from half size, slides down into place and fades in. No to-frame, so it ends at the
+   element's own opacity, which a to-frame's would replace for good under the reveal's `both` fill.
+   The individual properties add to a `transform` the element sets, so its resting place stays. */
+@keyframes glow-grow {
+  from {
+    opacity: 0;
+    scale: 0.5;
+    translate: 0 -15%;
+  }
+}
+
+/* A coin flipped from its side: edge-on, so invisible, then three quarters of a turn around the
+   vertical axis to face the viewer, about 11° past it, and slowly back. The timing function applies
+   to each step, so both the overshoot and the return ease out. The `transform` shorthand, because
+   the perspective has to come before the rotation, which the individual `rotate` property can't
+   express. */
+@keyframes flipin-y {
+  0% {
+    transform: perspective(600px) rotateY(0.25turn);
+  }
+
+  60% {
+    transform: perspective(600px) rotateY(1.03turn);
+  }
+
+  100% {
+    transform: perspective(600px) rotateY(1turn);
+  }
+}
+
+@keyframes page-progress-indicator-fill {
+  from {
+    stroke-dashoffset: var(--page-progress-indicator-length);
+  }
+
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes top-bar-background-fadein {
+  0% {
+    visibility: hidden;
+    opacity: 0;
+    translate: 0 -100%;
+  }
+
+  50% {
+    visibility: visible;
+    opacity: 1;
+    translate: 0 calc(-1 * var(--spacing-base));
+  }
+
+  100% {
+    visibility: visible;
+    opacity: 1;
+    translate: 0;
+  }
+}
+
+@keyframes stay-visible {
+  from,
+  to {
+    visibility: visible;
+  }
+}
+
+@keyframes zoom-to-1_25 {
+  from {
+    scale: 1;
+  }
+
+  to {
+    scale: 1.25;
+  }
+}
+
+@keyframes zoom-to-1_125 {
+  from {
+    scale: 1;
+  }
+
+  to {
+    scale: 1.125;
+  }
+}
+
+/* Follows zoom-to-1_25 on a top-origin image: -25% of the unscaled height brings the zoomed
+   image's bottom edge back to its frame's, since `translate` isn't scaled by `scale`. The
+   element needs its height before the animation starts; a lazy image needs width and height
+   attributes (css_guidelines/transforms.md). */
+@keyframes pan-up-25percent {
+  from {
+    translate: 0;
+  }
+
+  to {
+    translate: 0 -25%;
+  }
+}
+
+/* An animation rather than a transition on hover, so every hover plays the whole turn: a
+   transition starts from wherever an interrupted one left the angle. Counterclockwise by counting
+   down rather than to -1turn: card-background's highlight mix reads sin(angle / 2), which a
+   negative angle turns into an invalid negative percentage. */
+@keyframes card-stroke-turn {
+  from {
+    --card-stroke-angle: 1turn;
+  }
+
+  to {
+    --card-stroke-angle: 0turn;
+  }
+}

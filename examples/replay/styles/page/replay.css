@@ -41,8 +41,10 @@
     font: var(--font-body-emphasis-compact);
   }
 
-  /* After field.css in page.css, so it wins the font over .field__control, which it ties with. */
+  /* After form-field.css in page.css, so it wins over .form-field__control, which it ties with:
+     the font, and a height from its rows instead of penpot's fixed textarea height. */
   .replay__program {
+    height: auto;
     font-family: ui-monospace, monospace;
     font-size: var(--font-size-small);
   }
@@ -54,7 +56,9 @@
     gap: var(--spacing-times-0_5);
   }
 
+  /* Its own width at the end of the row, not .form-field's full width, which it ties with. */
   .replay__speed {
+    width: auto;
     margin-inline-start: auto;
   }
 

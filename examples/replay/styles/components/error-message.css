@@ -1,0 +1,39 @@
+/* Copied from penpot-design-to-code's error-message.css (commit 3f3326f). One change: the message
+   wraps anywhere, because it can quote a long value. The element is always present and empty when
+   there is no error, so `:empty` collapses it and `aria-describedby` can point at it for good. */
+@layer component {
+  .error-message {
+    display: flex;
+    align-items: flex-start;
+    column-gap: var(--spacing-times-0_5);
+    color: var(--color-text-error);
+    font: var(--font-body-normal-compact);
+    height: max-content;
+    opacity: 1;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    transition-property: height, opacity, padding-top;
+    transition-duration: var(--transition-duration-medium);
+    transition-timing-function: var(--timing-function-default);
+
+    &::before {
+      content: "";
+      flex-shrink: 0;
+      width: var(--spacing-base);
+      aspect-ratio: 1;
+      background: currentcolor;
+      mask: url("/icon/seal-warning.svg") center / contain no-repeat;
+    }
+
+    &:empty {
+      height: 0;
+      opacity: 0;
+    }
+  }
+
+  @media (--forced-colors) {
+    .error-message::before {
+      background: CanvasText;
+    }
+  }
+}

@@ -1,53 +1,50 @@
 import { parseStructuredRules, type ParsedRule, type StateField } from "@openuidev/lang-core";
 import { stateField } from "openui-custom-elements-lang";
-import { ExampleElement, setOptionalText } from "./base.js";
+import { ExampleElement } from "./base.js";
 import { formOf, type UiForm } from "./form.js";
 
 const ATTRIBUTE_ARIA_DESCRIBEDBY = "aria-describedby";
 const ATTRIBUTE_ARIA_INVALID = "aria-invalid";
-const ERROR_ID = "error";
+export const ERROR_ID = "error";
+/** penpot-design-to-code's `formOptionalMarker` and `formRequiredMarker` (`data/app/settings.json`). */
+const MARKER_OPTIONAL = "(optional)";
+const MARKER_REQUIRED = "(required)";
+const RULE_REQUIRED = "required";
+
+/** The text and marker of an `.input-label`, which is a `<label>` or a `<legend>`. */
+export const LABEL_MARKUP = '<span class="input-label__text"></span><span class="input-label__marker"></span>';
+
+/** Always present and empty without an error, so `aria-describedby` can point at it for good. */
+export const ERROR_MARKUP = `<p class="error-message" id="${ERROR_ID}"></p>`;
 
 const noop = () => {};
 
-/** What Input, Select and Textarea share. `value` is a `$binding` or a plain value. */
+/** What every field shares. `value` is a `$binding` or a plain value. */
 interface FieldProps {
   label: string;
   name: string;
-  placeholder?: string;
   rules?: unknown;
   value?: unknown;
 }
 
-type Control = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
-
 /**
- * Base for the form fields: a label, the control, and its error. The value lives in the form state
- * (or in the `$binding` passed as `value`), so actions send it with the form. While a field is
- * interactive and has rules, it registers them with its form's validator, as vue-lang's fields do.
+ * Base for the form fields: a label with its "(required)" or "(optional)" marker, the controls,
+ * and the error. The value lives in the form state (or in the `$binding` passed as `value`), so
+ * actions send it with the form. While a field is interactive and has rules, it registers them
+ * with its form's validator, as vue-lang's fields do. The template holds `LABEL_MARKUP` in an
+ * `.input-label` and `ERROR_MARKUP`.
  */
-export abstract class FieldElement<Props extends FieldProps, C extends Control> extends ExampleElement<Props> {
-  protected readonly control: C;
-  #error = this.query<HTMLElement>(".field__error");
+export abstract class FieldElement<Props extends FieldProps> extends ExampleElement<Props> {
+  #error = this.query<HTMLElement>(".error-message");
   #form: UiForm | null = null;
-  #label = this.query<HTMLElement>(".field__label");
+  #label = this.query<HTMLElement>(".input-label__text");
+  #marker = this.query<HTMLElement>(".input-label__marker");
   /** The name the field's rules are registered under, or null. */
   #registered: string | null = null;
   #stopErrors = noop;
 
   /** Stored with a form field's value, so the app can tell fields apart. */
   protected abstract readonly componentType: string;
-
-  /** `controlMarkup` is the control, with `id="control"` and the class `field__control`. */
-  constructor(controlMarkup: string) {
-    super(`
-      <div class="field">
-        <label class="field__label" for="control"></label>
-        ${controlMarkup}
-        <p class="field__error" id="${ERROR_ID}" hidden></p>
-      </div>
-    `);
-    this.control = this.query<C>("#control");
-  }
 
   connectedCallback() {
     this.#form = formOf(this);
@@ -67,6 +64,9 @@ export abstract class FieldElement<Props extends FieldProps, C extends Control> 
     return parseStructuredRules(this.props.rules);
   }
 
+  /** The controls that take `aria-invalid` when the field has an error. */
+  protected abstract controls(): HTMLElement[];
+
   /** The field's state, once it is connected and named; resolve it again for every read and write. */
   protected field(): StateField<unknown> | null {
     const { name } = this.props;
@@ -74,8 +74,13 @@ export abstract class FieldElement<Props extends FieldProps, C extends Control> 
     return stateField(this, name, this.props.value, this.componentType);
   }
 
+  /** The value the rules check: the stored one, unless the field fills in its defaults. */
+  protected fieldValue(field: StateField<unknown>): unknown {
+    return field.value;
+  }
+
   /** Store what the user entered and clear the field's error until it is validated again. */
-  protected setValue(value: string) {
+  protected setValue(value: unknown) {
     const field = this.field();
     if (!field) return;
     field.setValue(value);
@@ -84,42 +89,79 @@ export abstract class FieldElement<Props extends FieldProps, C extends Control> 
 
   protected validate() {
     const field = this.field();
-    if (field) this.#form?.validation.validateField(field.name, field.value, this.rules);
+    if (field) this.#form?.validation.validateField(field.name, this.fieldValue(field), this.rules);
   }
 
-  /** Draw what the field adds to the shared parts: placeholder, type, options. */
-  protected abstract updateControl(): void;
+  /** Draw the controls: their name, value, and whether they can be used. */
+  protected abstract updateControls(field: StateField<unknown> | null): void;
 
   protected update() {
+    const { rules } = this;
     this.#label.textContent = this.props.label ?? "";
-    this.control.name = this.props.name ?? "";
-    this.control.disabled = !this.isInteractive;
-    this.updateControl();
+    // No marker while the rules may still stream in, so it doesn't change from optional to required
+    const isRuleKnown = this.props.rules !== undefined || this.isInteractive;
+    const isRequired = rules.some((rule) => rule.type === RULE_REQUIRED);
+    this.#marker.textContent = isRuleKnown ? (isRequired ? MARKER_REQUIRED : MARKER_OPTIONAL) : "";
     const field = this.field();
-    if (field) {
-      const value = String(field.value ?? "");
-      // Assigning the same value would move the caret to the end while the user types
-      if (this.control.value !== value) this.control.value = value;
-    }
+    this.updateControls(field);
     this.#register(field);
     const error = field ? this.#form?.validation.getFieldError(field.name) : undefined;
-    setOptionalText(this.#error, error);
-    if (error) {
-      this.control.setAttribute(ATTRIBUTE_ARIA_INVALID, "true");
-      this.control.setAttribute(ATTRIBUTE_ARIA_DESCRIBEDBY, ERROR_ID);
-    } else {
-      this.control.removeAttribute(ATTRIBUTE_ARIA_INVALID);
-      this.control.removeAttribute(ATTRIBUTE_ARIA_DESCRIBEDBY);
+    this.#error.textContent = error ?? "";
+    for (const control of this.controls()) {
+      if (error) control.setAttribute(ATTRIBUTE_ARIA_INVALID, "true");
+      else control.removeAttribute(ATTRIBUTE_ARIA_INVALID);
     }
   }
 
   /** Register the rules once the field has streamed in, under its current name. */
   #register(field: StateField<unknown> | null) {
     const validation = this.#form?.validation;
-    const rules = this.rules;
+    const { rules } = this;
     const name = field && validation && this.isInteractive && rules.length > 0 ? field.name : null;
     if (this.#registered && this.#registered !== name) validation?.unregisterField(this.#registered);
     this.#registered = name;
-    if (name) validation?.registerField(name, rules, () => this.field()?.value);
+    if (name) {
+      validation?.registerField(name, rules, () => {
+        const current = this.field();
+        return current ? this.fieldValue(current) : undefined;
+      });
+    }
+  }
+}
+
+type Control = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
+
+/** Base of Input, Select and Textarea: one control in a `.form-field`, its value a string. */
+export abstract class ControlFieldElement<Props extends FieldProps, C extends Control> extends FieldElement<Props> {
+  protected readonly control: C;
+
+  /** `controlMarkup` is the control, with `id="control"` and the class `form-field__control`. */
+  constructor(controlMarkup: string) {
+    super(`
+      <div class="form-field">
+        <label class="input-label" for="control">${LABEL_MARKUP}</label>
+        ${controlMarkup}
+        <div class="form-field__messages">${ERROR_MARKUP}</div>
+      </div>
+    `);
+    this.control = this.query<C>("#control");
+    this.control.setAttribute(ATTRIBUTE_ARIA_DESCRIBEDBY, ERROR_ID);
+  }
+
+  protected controls(): HTMLElement[] {
+    return [this.control];
+  }
+
+  /** Draw what the field adds to the shared parts: placeholder, type, options. */
+  protected abstract updateControl(): void;
+
+  protected updateControls(field: StateField<unknown> | null) {
+    this.control.name = this.props.name ?? "";
+    this.control.disabled = !this.isInteractive;
+    this.updateControl();
+    if (!field) return;
+    const value = String(field.value ?? "");
+    // Assigning the same value would move the caret to the end while the user types
+    if (this.control.value !== value) this.control.value = value;
   }
 }

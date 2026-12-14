@@ -4,14 +4,17 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>openui-custom-elements-lang: replay</title>
-    <!-- Before the first paint: the portfolio's tokens are keyed on data-theme -->
+    <!-- The stored theme before the first paint, as the portfolio's layout/base.eta resolves it: the
+         key and the Auto resolution mirror STORAGE_KEY and applyTheme in theme-switcher.ts -->
     <script>
-      const darkQuery = matchMedia("(prefers-color-scheme: dark)");
-      const applyTheme = () => {
-        document.documentElement.dataset.theme = darkQuery.matches ? "dark" : "light";
-      };
-      applyTheme();
-      darkQuery.addEventListener("change", applyTheme);
+      const preference = localStorage.getItem("openui-replay-theme") || "auto";
+      const resolvedTheme =
+        preference === "auto"
+          ? window.matchMedia("(prefers-color-scheme: dark)").matches
+            ? "dark"
+            : "light"
+          : preference;
+      document.documentElement.dataset.theme = resolvedTheme;
     </script>
     <link rel="stylesheet" href="./styles/page.css">
     <script type="module" src="./main.ts"></script>
@@ -24,35 +27,57 @@
           An OpenUI Lang response streams into <code>&lt;openui-renderer&gt;</code>, which draws it as the page's own
           custom elements, without a framework.
         </p>
+        <theme-switcher>
+          <fieldset class="segmented-control">
+            <legend class="segmented-control__legend">Theme:</legend>
+            <div class="segmented-control__items">
+              <label class="segmented-control__item">
+                <input class="segmented-control__input focus-visible-donut increase-hit-area" type="radio" name="theme" value="light">
+                <span class="segmented-control__label">Light</span>
+              </label>
+              <label class="segmented-control__item">
+                <input class="segmented-control__input focus-visible-donut increase-hit-area" type="radio" name="theme" value="dark">
+                <span class="segmented-control__label">Dark</span>
+              </label>
+              <label class="segmented-control__item">
+                <input class="segmented-control__input focus-visible-donut increase-hit-area" type="radio" name="theme" value="auto" checked>
+                <span class="segmented-control__label">Auto</span>
+              </label>
+            </div>
+          </fieldset>
+        </theme-switcher>
       </div>
 
       <section class="replay__source" aria-labelledby="source-title">
         <h2 class="replay__heading" id="source-title">Response</h2>
-        <div class="field">
-          <label class="field__label" for="source">Source</label>
-          <div class="field__select">
-            <select class="field__control" id="source"></select>
-            <span class="field__caret icon" aria-hidden="true"></span>
+        <div class="form-field">
+          <label class="input-label" for="source"><span class="input-label__text">Source</span></label>
+          <div class="form-field__select">
+            <select class="form-field__control" id="source">
+              <button type="button"><selectedcontent class="text-ellipsis"></selectedcontent></button>
+            </select>
           </div>
         </div>
-        <div class="field">
-          <label class="field__label" for="program">Program (edit or paste one to stream it)</label>
-          <textarea class="field__control field__control--textarea replay__program" id="program" rows="12" spellcheck="false"></textarea>
+        <div class="form-field">
+          <label class="input-label" for="program">
+            <span class="input-label__text">Program (edit or paste one to stream it)</span>
+          </label>
+          <textarea class="form-field__control replay__program" id="program" rows="12" spellcheck="false"></textarea>
         </div>
         <div class="replay__controls">
           <button class="button button--primary" id="play" type="button">Play</button>
           <button class="button button--outline" id="restart" type="button">Restart</button>
-          <div class="field replay__speed">
-            <label class="field__label" for="speed">Speed</label>
-            <div class="field__select">
-              <select class="field__control" id="speed">
-                <option value="0.5">0.5×</option>
-                <option value="1" selected>1×</option>
-                <option value="2">2×</option>
-                <option value="4">4×</option>
-                <option value="instant">Instant</option>
+          <div class="form-field replay__speed">
+            <label class="input-label" for="speed"><span class="input-label__text">Speed</span></label>
+            <div class="form-field__select">
+              <select class="form-field__control" id="speed">
+                <button type="button"><selectedcontent class="text-ellipsis"></selectedcontent></button>
+                <option value="0.5"><span class="text-ellipsis">0.5×</span></option>
+                <option value="1" selected><span class="text-ellipsis">1×</span></option>
+                <option value="2"><span class="text-ellipsis">2×</span></option>
+                <option value="4"><span class="text-ellipsis">4×</span></option>
+                <option value="instant"><span class="text-ellipsis">Instant</span></option>
               </select>
-              <span class="field__caret icon" aria-hidden="true"></span>
             </div>
           </div>
         </div>

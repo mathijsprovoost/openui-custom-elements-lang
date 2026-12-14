@@ -8,6 +8,11 @@
  * Chart is left out, so the sales example shows its weekly revenue in a Table and the chart rule
  * is gone.
  *
+ * RadioGroup, CheckBoxGroup and SwitchGroup, with their items, come from OpenUI's react-ui
+ * (`packages/react-ui/src/genui-lib/`, the same commit and license). Changes: each group takes a
+ * `label` as its second prop, as Input does, SwitchGroup leaves out its `variant`, and the
+ * descriptions are written for the prompt (react-ui's are empty).
+ *
  * Positional arguments follow each schema's key order.
  */
 import { action, type PromptOptions } from "@openuidev/lang-core";
@@ -83,9 +88,55 @@ export const TextareaSchema = z.object({
   value: reactive(z.string().optional()),
 });
 
+export const RadioItemSchema = z.object({
+  label: z.string(),
+  description: z.string(),
+  value: z.string(),
+});
+
+export const CheckBoxItemSchema = z.object({
+  label: z.string(),
+  description: z.string(),
+  name: z.string(),
+  defaultChecked: z.boolean().optional(),
+});
+
+export const SwitchItemSchema = z.object({
+  label: z.string().optional(),
+  description: z.string().optional(),
+  name: z.string(),
+  defaultChecked: z.boolean().optional(),
+});
+
+export const RadioGroupSchema = z.object({
+  name: z.string(),
+  label: z.string(),
+  items: z.array(RadioItemSchema),
+  defaultValue: z.string().optional(),
+  rules,
+  value: reactive(z.string().optional()),
+});
+
+export const CheckBoxGroupSchema = z.object({
+  name: z.string(),
+  label: z.string(),
+  items: z.array(CheckBoxItemSchema),
+  rules,
+  value: reactive(z.record(z.string(), z.boolean()).optional()),
+});
+
+export const SwitchGroupSchema = z.object({
+  name: z.string(),
+  label: z.string(),
+  items: z.array(SwitchItemSchema),
+  value: reactive(z.record(z.string(), z.boolean()).optional()),
+});
+
 export const FormSchema = z.object({
   name: z.string(),
-  fields: z.array(z.union([InputSchema, SelectSchema, TextareaSchema])),
+  fields: z.array(
+    z.union([InputSchema, SelectSchema, TextareaSchema, RadioGroupSchema, CheckBoxGroupSchema, SwitchGroupSchema]),
+  ),
   buttons: z.array(ButtonSchema),
 });
 
@@ -169,6 +220,41 @@ export const definitions = {
     props: TextareaSchema,
     description: "A multi-line text field inside a Form.",
   },
+  RadioGroup: {
+    name: "RadioGroup",
+    props: RadioGroupSchema,
+    description:
+      "Radio buttons to pick exactly one of its RadioItems, inside a Form. defaultValue is the value picked at the start.",
+  },
+  RadioItem: {
+    name: "RadioItem",
+    props: RadioItemSchema,
+    description: "One option of a RadioGroup: its label, a short description, and the value stored when it is picked.",
+  },
+  CheckBoxGroup: {
+    name: "CheckBoxGroup",
+    props: CheckBoxGroupSchema,
+    description:
+      "Checkboxes to pick any number of its CheckBoxItems, inside a Form. Its value maps each item's name to true or false; {required: true} asks for at least one.",
+  },
+  CheckBoxItem: {
+    name: "CheckBoxItem",
+    props: CheckBoxItemSchema,
+    description:
+      "One checkbox of a CheckBoxGroup: its label, a short description, the name its state is stored under, and whether it starts checked.",
+  },
+  SwitchGroup: {
+    name: "SwitchGroup",
+    props: SwitchGroupSchema,
+    description:
+      "On/off switches for settings, inside a Form. Its value maps each item's name to true or false.",
+  },
+  SwitchItem: {
+    name: "SwitchItem",
+    props: SwitchItemSchema,
+    description:
+      "One switch of a SwitchGroup: an optional label and description, the name its state is stored under, and whether it starts on.",
+  },
   Button: {
     name: "Button",
     props: ButtonSchema,
@@ -218,6 +304,21 @@ email = Input("email", "Work email", "ada@company.com", "email", {required: true
 size = Select("size", "Team size", ["1-10", "11-50", "51-200", "200+"], "Pick one", {required: true})
 notes = Textarea("notes", "What would you like to see?", "Optional")
 submit = Button("Request demo", @ToAssistant("Book a demo with these details"), "primary")`,
+    `User: Set up my newsletter
+
+root = Stack([card])
+card = Card("Your newsletter", [form])
+form = Form("newsletter", [email, frequency, topics, extras], [save])
+email = Input("email", "Email", "ada@example.com", "email", {required: true, email: true})
+frequency = RadioGroup("frequency", "How often", [weekly, monthly], "weekly", {required: true})
+weekly = RadioItem("Weekly", "A short digest every Monday.", "weekly")
+monthly = RadioItem("Monthly", "One longer issue at the start of the month.", "monthly")
+topics = CheckBoxGroup("topics", "Topics", [product, events], {required: true})
+product = CheckBoxItem("Product news", "New features and fixes.", "product", true)
+events = CheckBoxItem("Events", "Meetups and webinars.", "events")
+extras = SwitchGroup("extras", "Extras", [tips])
+tips = SwitchItem("Tips", "A short tip at the end of each issue.", "tips", true)
+save = Button("Save", @ToAssistant("Save my newsletter settings"), "primary")`,
     `User: What is the difference between REST and GraphQL?
 
 root = Stack([intro, compare, tip, followUps])

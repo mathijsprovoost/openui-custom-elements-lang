@@ -1,0 +1,131 @@
+/* After penpot-design-to-code's choice-field.css (commit 3f3326f). Changes: an invalid control is
+   marked by `[aria-invalid="true"]` instead of `:user-invalid`, because validation runs in JS; an
+   item can carry a description under its label (`__text`, `__description`), so the disabled color
+   reaches the label through the field's `:has()` rather than a sibling selector; the field also
+   lays out a switch (toggle.css). */
+@layer component {
+  .choice-field {
+    display: flex;
+    align-items: center;
+    column-gap: var(--spacing-times-0_75);
+    cursor: pointer;
+
+    &:has([disabled]) {
+      cursor: not-allowed;
+
+      .choice-field__label {
+        color: var(--color-text-disabled);
+      }
+    }
+  }
+
+  .choice-field__text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .choice-field__label {
+    font: var(--font-body-normal-compact);
+    color: var(--color-text-primary);
+    overflow-wrap: anywhere;
+  }
+
+  .choice-field__description {
+    font: var(--font-caption-normal);
+    color: var(--color-text-secondary);
+    overflow-wrap: anywhere;
+  }
+
+  .choice-field__control {
+    --outline-color-focus-visible: var(--color-text-accent);
+
+    flex-shrink: 0;
+    position: relative;
+    width: var(--spacing-times-1_5);
+    height: var(--spacing-times-1_5);
+    border: var(--stroke-width-base) solid var(--color-border-divider);
+    background: var(--color-background-input);
+    cursor: inherit;
+    transition: border-color var(--transition-duration-default) var(--timing-function-default);
+
+    &:hover:not(:disabled) {
+      border-color: var(--color-border-button);
+    }
+
+    &[aria-invalid="true"]:not(:focus-visible) {
+      outline: 3px dotted var(--color-border-error);
+      outline-offset: 1px;
+    }
+
+    &:disabled {
+      background: var(--color-background-input-disabled);
+    }
+
+    &[type="checkbox"] {
+      border-radius: var(--border-radius-base);
+      background: url("/icon/checkbox-checked-default.svg") center / 0 no-repeat var(--color-background-input);
+      transition: background-size var(--transition-duration-short) var(--timing-function-default);
+
+      &:checked {
+        background-size: var(--spacing-times-1_5);
+        border-color: transparent;
+      }
+
+      &:disabled:checked {
+        background-image: url("/icon/checkbox-checked-disabled.svg");
+      }
+    }
+
+    &[type="radio"] {
+      border-radius: 50%;
+
+      &::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        margin: auto;
+        width: 18px;
+        aspect-ratio: 1;
+        background: url("/icon/radio-dot-default.svg") center / contain no-repeat;
+        scale: 0;
+        transition: scale var(--transition-duration-short) var(--timing-function-default);
+      }
+
+      &:checked {
+        &::before {
+          scale: 1;
+        }
+
+        &:disabled {
+          background: var(--color-background-input);
+
+          &::before {
+            background-image: url("/icon/radio-dot-disabled.svg");
+          }
+        }
+      }
+    }
+  }
+
+  /* The control sits on the label's line, not between the label and its description. */
+  .choice-field--with-description {
+    align-items: flex-start;
+  }
+
+  @media (--pointer-fine) {
+    .choice-field__control {
+      &[type="checkbox"] {
+        &:checked:hover:not(:disabled) {
+          background-image: url("/icon/checkbox-checked-hover.svg");
+        }
+      }
+
+      &[type="radio"] {
+        &:checked:hover:not(:disabled)::before {
+          background-image: url("/icon/radio-dot-hover.svg");
+        }
+      }
+    }
+  }
+}

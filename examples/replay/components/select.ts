@@ -1,32 +1,41 @@
 import type { z } from "zod/v4";
 import type { SelectSchema } from "../definitions.js";
-import { FieldElement } from "./field.js";
-import { ICONS } from "./icons.js";
+import { ControlFieldElement } from "./field.js";
 
 const DEFAULT_PLACEHOLDER = "Select";
 
-/** Not `new Option()`, which happy-dom lacks, so the element also runs there. */
-const createOption = (text: string, value: string): HTMLOptionElement => {
+/**
+ * An option whose text sits in a `.text-ellipsis` span, as penpot-design-to-code's select draws it.
+ * Not `new Option()`, which happy-dom lacks, so the element also runs there.
+ */
+export const createOption = (text: string, value: string): HTMLOptionElement => {
   const option = document.createElement("option");
-  option.textContent = text;
+  const label = document.createElement("span");
+  label.className = "text-ellipsis";
+  label.textContent = text;
+  option.append(label);
   option.value = value;
   return option;
 };
 
 /**
- * A native select with a caret icon: the placeholder is a first option that can't be picked again.
+ * penpot-design-to-code's select: native, with its caret drawn by `.form-field__select`, and in
+ * browsers with `appearance: base-select` a picker of its own, whose button shows the chosen option
+ * through `<selectedcontent>`. The placeholder is a first option that can't be picked again.
  * Picking an option stores and checks it at once, as the Vue example's select does.
  */
-export class UiSelect extends FieldElement<z.infer<typeof SelectSchema>, HTMLSelectElement> {
+export class UiSelect extends ControlFieldElement<z.infer<typeof SelectSchema>, HTMLSelectElement> {
   protected readonly componentType = "select";
   /** The options last drawn, joined, so a store change doesn't rebuild them. */
   #drawn: string | null = null;
 
   constructor() {
+    // A browser without customizable selects drops the button when it parses the template
     super(`
-      <div class="field__select">
-        <select class="field__control" id="control"></select>
-        <span class="field__caret icon" aria-hidden="true">${ICONS.caretDown}</span>
+      <div class="form-field__select">
+        <select class="form-field__control" id="control">
+          <button type="button"><selectedcontent class="text-ellipsis"></selectedcontent></button>
+        </select>
       </div>
     `);
     this.control.addEventListener("change", () => {
@@ -45,7 +54,9 @@ export class UiSelect extends FieldElement<z.infer<typeof SelectSchema>, HTMLSel
     placeholderOption.disabled = true;
     // The base class sets the field's value right after this; keep the current one until then
     const { value } = this.control;
-    this.control.replaceChildren(placeholderOption, ...options.map((option) => createOption(option, option)));
+    // Options only: the picker's button stays
+    for (const option of [...this.control.options]) option.remove();
+    this.control.append(placeholderOption, ...options.map((option) => createOption(option, option)));
     this.control.value = value;
   }
 }

@@ -20,6 +20,12 @@ export const library = createLibrary({
     defineComponent({ ...definitions.Input, component: "ui-input" }),
     defineComponent({ ...definitions.Select, component: "ui-select" }),
     defineComponent({ ...definitions.Textarea, component: "ui-textarea" }),
+    defineComponent({ ...definitions.RadioGroup, component: "ui-radio-group" }),
+    defineComponent({ ...definitions.RadioItem, component: "ui-radio-item" }),
+    defineComponent({ ...definitions.CheckBoxGroup, component: "ui-checkbox-group" }),
+    defineComponent({ ...definitions.CheckBoxItem, component: "ui-checkbox-item" }),
+    defineComponent({ ...definitions.SwitchGroup, component: "ui-switch-group" }),
+    defineComponent({ ...definitions.SwitchItem, component: "ui-switch-item" }),
     defineComponent({ ...definitions.Button, component: "ui-button" }),
   ],
 });

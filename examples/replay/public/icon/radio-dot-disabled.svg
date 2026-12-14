@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 18 18">
+  <defs>
+    <linearGradient id="radio-dot-disabled-stroke" x1="0.5" y1="0" x2="0.5" y2="1">
+      <stop offset="0" stop-color="#b6b6e0"/>
+      <stop offset="1" stop-color="#4d5065"/>
+    </linearGradient>
+  </defs>
+  <circle cx="9" cy="9" r="9" fill="#75788d"/>
+  <circle cx="9" cy="9" r="8.5" fill="none" stroke="url(#radio-dot-disabled-stroke)"/>
+</svg>

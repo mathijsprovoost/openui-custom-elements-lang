@@ -1,0 +1,7 @@
+@layer utility {
+  .focus-visible-donut:focus-visible {
+    outline: var(--outline-focus-visible-donut);
+    outline-offset: 0;
+    box-shadow: var(--shadow-focus-visible-donut);
+  }
+}

@@ -1,0 +1,20 @@
+/* Copied from penpot-design-to-code's input-label.css (commit 3f3326f), unchanged. */
+@layer component {
+  .input-label {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: var(--spacing-times-0_25);
+  }
+
+  .input-label__text {
+    font: var(--font-body-emphasis-compact);
+    color: var(--color-text-primary);
+    overflow-wrap: anywhere;
+  }
+
+  .input-label__marker {
+    font: var(--font-caption-normal);
+    color: var(--color-text-secondary);
+  }
+}

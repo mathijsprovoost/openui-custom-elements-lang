@@ -1,0 +1,169 @@
+@layer component {
+  .segmented-control {
+    /* flow-root (block-level, not flex/grid) contains the floated legend + __items while keeping the
+       fieldset block-level so Safari honors the legend float (see light-dom-reset.css); flex layout is
+       delegated to the inner __items wrapper. The 32px control height is a one-off with no backing
+       token that pairs with the sibling toggle. */
+    display: flow-root;
+
+    --segmented-control-height: 32px;
+  }
+
+  /* The legend and the items wrapper are the two columns floated onto one row. */
+  .segmented-control__legend,
+  .segmented-control__items {
+    float: left;
+    display: flex;
+  }
+
+  .segmented-control__legend {
+    align-items: center;
+    width: auto;
+    height: var(--segmented-control-height);
+    margin-inline-end: var(--spacing-times-0_75);
+    font: var(--font-ui-label-emphasis);
+    color: var(--color-text-primary);
+  }
+
+  .segmented-control__items {
+    /* Override the reset's `legend + * { clear: both }` so the items sit beside the legend. */
+    clear: none;
+  }
+
+  .segmented-control__item {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    height: var(--segmented-control-height);
+    padding-inline: var(--spacing-times-0_75);
+    border: var(--stroke-width-base) solid var(--color-border-divider-subtle);
+    background: var(--color-background-chip);
+    color: var(--color-text-primary);
+    cursor: pointer;
+    transition:
+      background-color var(--transition-duration-default) var(--timing-function-default),
+      border-color var(--transition-duration-default) var(--timing-function-default),
+      color var(--transition-duration-default) var(--timing-function-default);
+
+    /* Gradient border ring, matching the primary button's stroke (mirrors toggle.css). */
+    &::before {
+      content: "";
+      position: absolute;
+
+      /* Cover the border box (not the padding box an `inset: 0` would give) so the ring sits on the
+         item's outer edge instead of leaving a 1px band of button-green framing it. */
+      inset: calc(-1 * var(--stroke-width-base));
+      border: var(--stroke-width-base) solid transparent;
+      border-radius: inherit;
+      background: var(--gradient-primary-button-stroke) border-box;
+      mask: var(--mask-border-ring);
+      mask-composite: exclude;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity var(--transition-duration-default) var(--timing-function-default);
+    }
+
+    /* Collapse the shared 1px edge between adjacent items into a single divider. */
+    &:not(:first-child) {
+      margin-inline-start: calc(-1 * var(--stroke-width-base));
+    }
+
+    &:first-child {
+      border-start-start-radius: var(--border-radius-base);
+      border-end-start-radius: var(--border-radius-base);
+    }
+
+    &:last-child {
+      border-start-end-radius: var(--border-radius-base);
+      border-end-end-radius: var(--border-radius-base);
+    }
+
+    &:hover {
+      border-color: var(--color-border-divider);
+      color: var(--color-text-primary-emphasis);
+    }
+
+    &:has(:checked) {
+      border-color: transparent;
+      background: var(--color-background-button);
+      color: var(--color-text-inverted);
+
+      /* Local one-off stacking (not a z-index token): lift the active item's gradient ring
+         above the neighbouring items' collapsed borders. */
+      z-index: 1;
+
+      &::before {
+        opacity: 1;
+      }
+
+      .segmented-control__label {
+        text-shadow: var(--shadow-button-text);
+      }
+
+      &:hover {
+        background: var(--color-background-button-hover);
+      }
+    }
+  }
+
+  .segmented-control__input {
+    --increase-hit-area-inset: -8px 0;
+
+    position: absolute;
+
+    /* Cover the border box (padding box an `inset: 0` would give is 2px shorter than the item),
+       so the control fills the full segment. */
+    inset: calc(-1 * var(--stroke-width-base));
+    width: auto;
+    height: auto;
+    border-radius: inherit;
+  }
+
+  .segmented-control__label {
+    font: var(--font-caption-emphasis);
+  }
+
+  .segmented-control--vertical {
+    display: inline flow-root;
+    text-align: center;
+
+    :where(.segmented-control__legend, .segmented-control__items) {
+      float: none;
+    }
+
+    .segmented-control__legend {
+      margin-inline-end: 0;
+    }
+
+    .segmented-control__items {
+      display: inline-flex;
+      flex-direction: column;
+    }
+
+    .segmented-control__item {
+      &:not(:first-child) {
+        margin-inline-start: 0;
+        margin-block-start: calc(-1 * var(--stroke-width-base));
+      }
+
+      &:first-child {
+        border-radius: var(--border-radius-base) var(--border-radius-base) 0 0;
+      }
+
+      &:last-child {
+        border-radius: 0 0 var(--border-radius-base) var(--border-radius-base);
+      }
+    }
+
+    .segmented-control__input {
+      --increase-hit-area-inset: 0 -8px;
+    }
+  }
+
+  @media (--forced-colors) {
+    .segmented-control__item:has(:checked) {
+      background: Highlight;
+    }
+  }
+}

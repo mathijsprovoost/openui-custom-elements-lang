@@ -6,10 +6,11 @@
 import type { ActionEvent, OpenUIError, OpenUIRendererElement } from "openui-custom-elements-lang";
 import "openui-custom-elements-lang/define";
 import "./components/index.js";
-import { ICONS } from "./components/icons.js";
+import { createOption } from "./components/select.js";
 import { library } from "./library.js";
 import { createPlayer, simulateChunks, type Chunk, type Recording } from "./player.js";
 import { SAMPLES } from "./samples.js";
+import "./theme-switcher.js";
 
 const LABEL_PAUSE = "Pause";
 const LABEL_PLAY = "Play";
@@ -37,8 +38,6 @@ const restartButton = element<HTMLButtonElement>("#restart");
 const sourceSelect = element<HTMLSelectElement>("#source");
 const speedSelect = element<HTMLSelectElement>("#speed");
 const stateOutput = element<HTMLElement>("#state");
-
-for (const caret of document.querySelectorAll(".field__caret")) caret.innerHTML = ICONS.caretDown;
 
 /** The program was edited since it was loaded: the next Play loads it again. */
 let isEdited = false;
@@ -96,7 +95,13 @@ const addOptions = (label: string, prefix: string, titles: string[]) => {
   if (titles.length === 0) return;
   const group = document.createElement("optgroup");
   group.label = label;
-  group.append(...titles.map((title, i) => new Option(title, `${prefix}${i}`)));
+  // The legend is what a customizable select shows; other browsers read the label
+  const legend = document.createElement("legend");
+  const legendText = document.createElement("span");
+  legendText.className = "text-ellipsis";
+  legendText.textContent = label;
+  legend.append(legendText);
+  group.append(legend, ...titles.map((title, i) => createOption(title, `${prefix}${i}`)));
   sourceSelect.append(group);
 };
 

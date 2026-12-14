@@ -1,0 +1,7 @@
+@layer utility {
+  .increase-hit-area::before {
+    content: "";
+    position: absolute;
+    inset: var(--increase-hit-area-inset);
+  }
+}

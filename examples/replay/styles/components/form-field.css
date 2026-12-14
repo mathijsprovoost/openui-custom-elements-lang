@@ -1,0 +1,211 @@
+/* After penpot-design-to-code's form-field.css (commit 3f3326f). Changes: an invalid field is
+   marked by `[aria-invalid="true"]` instead of `:user-invalid`, because validation runs in JS and
+   the controls carry no native rules; the controls set the base letter-spacing, which the UA
+   resets to `normal` on form controls; the hidden-field animation and the hint are left out,
+   because nothing here uses them. */
+@layer component {
+  .form-field,
+  .form-field__control,
+  .form-field__select,
+  .form-field__messages {
+    width: 100%;
+  }
+
+  .form-field {
+    /* The label-to-control gap from the design (the control-to-messages gap
+       lives on .form-field__messages so an empty error collapses cleanly). */
+    .input-label {
+      margin-bottom: var(--spacing-times-0_25);
+    }
+  }
+
+  .form-field__control {
+    --outline-color-focus-visible: var(--color-text-accent);
+
+    display: block;
+    height: var(--input-field-height); /* not token-bound in Penpot */
+    padding-inline: var(--spacing-times-0_75);
+    border: var(--stroke-width-base) solid var(--color-border-divider);
+    border-radius: var(--border-radius-base);
+    background: var(--color-background-input);
+    font: var(--font-input-normal);
+    letter-spacing: var(--letter-spacing-base);
+    color: var(--color-text-primary);
+    transition: border-color var(--transition-duration-default) var(--timing-function-default);
+
+    &:hover:not(:disabled) {
+      border-color: var(--color-border-button);
+    }
+
+    &[aria-invalid="true"]:not(:focus-visible) {
+      outline: 3px dotted var(--color-border-error);
+      outline-offset: 2px;
+    }
+
+    &:disabled {
+      background: var(--color-background-input-disabled);
+      color: var(--color-text-disabled);
+      cursor: not-allowed;
+    }
+
+    &:where(select) {
+      padding-right: calc(var(--spacing-times-0_5) + var(--spacing-times-1_5) + var(--spacing-times-0_25));
+
+      /* Placeholder-style treatment while the empty-value default ("None") is selected */
+      &:has(option[value=""]:checked) {
+        color: var(--color-text-secondary);
+      }
+    }
+
+    &:where(textarea) {
+      min-height: var(--input-field-height);
+      height: 120px; /* not token-bound in Penpot */
+
+      /* (control height − line box) / 2 — matches the single-line input's vertical centering */
+      padding-block: 9px;
+      resize: vertical;
+    }
+  }
+
+  .form-field__select {
+    position: relative;
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0 var(--spacing-times-0_5) 0 auto;
+      margin-block: auto;
+      width: var(--spacing-times-1_5);
+      aspect-ratio: 1;
+      background: var(--color-text-accent);
+      mask: url("/icon/caret-down-bold.svg") center / contain no-repeat;
+      pointer-events: none;
+      transition: scale var(--transition-duration-default) var(--timing-function-default);
+    }
+  }
+
+  .form-field__messages {
+    > *:not(:empty) {
+      padding-top: var(--spacing-times-0_75);
+    }
+  }
+
+  /* Customizable select — progressive enhancement; non-supporting browsers
+     keep the classic rendering above untouched. */
+  @supports (appearance: base-select) {
+    .form-field__control {
+      &:where(select) {
+        appearance: base-select;
+
+        /* The wrapper's masked ::after caret stays the icon */
+        &::picker-icon {
+          display: none;
+        }
+
+        &::picker(select) {
+          appearance: base-select;
+
+          /* 4px below the trigger; flip-block mirrors it to 4px above when
+             there is no room below (bottom: calc(anchor(top) + 4px)) */
+          top: calc(anchor(bottom) + var(--spacing-times-0_25));
+          position-try-fallbacks: flip-block;
+          padding: var(--spacing-times-0_25);
+          border: var(--stroke-width-base) solid var(--color-border-divider);
+          border-radius: var(--border-radius-base-plus);
+          background: var(--color-background-input);
+          box-shadow: var(--shadow-card);
+          animation: growin-down var(--transition-duration-default) var(--timing-function-default);
+        }
+      }
+    }
+
+    .form-field__select {
+      /* Open state: the design's caret is flipped vertically (flipY), not rotated */
+      &:has(.form-field__control:open)::after {
+        scale: 1 -1;
+      }
+
+      button {
+        display: contents;
+      }
+
+      selectedcontent {
+        display: block;
+        line-height: 30px;
+      }
+
+      :where(option, legend) {
+        display: flex;
+        align-items: center;
+        height: var(--input-field-height); /* not token-bound in Penpot (matches the control) */
+        max-width: 90vw;
+        padding-inline: var(--spacing-times-0_75) var(--spacing-times-0_5);
+      }
+
+      option {
+        --outline-offset-focus-visible: -2px;
+
+        flex-direction: row-reverse;
+        gap: var(--spacing-times-0_5);
+        font: var(--font-input-normal);
+        color: var(--color-text-primary);
+        border-radius: var(--border-radius-base);
+        text-align: left;
+        cursor: pointer;
+        transition: background-color var(--transition-duration-medium) var(--timing-function-default);
+
+        &::checkmark {
+          content: "";
+          width: var(--spacing-base);
+          aspect-ratio: 1;
+          margin-inline-start: auto;
+          background: var(--color-text-accent);
+          mask: url("/icon/check-bold.svg") center / contain no-repeat;
+          visibility: hidden;
+        }
+
+        &:hover {
+          background: var(--color-background-selection);
+          transition-duration: var(--transition-duration-default);
+        }
+
+        &:checked::checkmark {
+          content: "" / "selected";
+          visibility: visible;
+        }
+      }
+
+      optgroup {
+        legend {
+          font: var(--font-body-emphasis-compact);
+          color: var(--color-text-secondary);
+          cursor: not-allowed;
+        }
+
+        option {
+          position: relative;
+          padding-inline-start: var(--spacing-times-1_5);
+          font: var(--font-body-normal-compact);
+
+          /* Per-option segment of the group's full-height vertical rule */
+          &::before {
+            content: "";
+            position: absolute;
+            inset: 0 auto 0 var(--spacing-times-0_75);
+            width: var(--stroke-width-base);
+            background: var(--color-border-divider);
+          }
+        }
+      }
+    }
+  }
+
+  @media (--forced-colors) {
+    .form-field__select {
+      &::after,
+      option:checked::checkmark {
+        background: CanvasText;
+      }
+    }
+  }
+}
