@@ -1,0 +1,52 @@
+{
+  "dependencies": {
+    "@openuidev/lang-core": "~1.3.0"
+  },
+  "description": "Streaming OpenUI Lang renderer for web components: draws model output as your own custom elements, framework-free.",
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "happy-dom": "^21.0.4",
+    "tsup": "^9.0.0",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.75.0",
+    "vitest": "^5.1.2",
+    "zod": "^4.6.7"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "keywords": [
+    "custom-elements",
+    "generative-ui",
+    "llm",
+    "openui",
+    "openui-lang",
+    "renderer",
+    "streaming",
+    "web-components"
+  ],
+  "license": "MIT",
+  "name": "openui-custom-elements-lang",
+  "peerDependencies": {
+    "zod": "^3.25.0 || ^4.0.0"
+  },
+  "scripts": {
+    "build": "tsup src/index.ts --format esm --dts --clean",
+    "lint": "eslint .",
+    "test": "vitest run --passWithNoTests",
+    "typecheck": "tsc --noEmit"
+  },
+  "sideEffects": false,
+  "type": "module",
+  "version": "0.0.0"
+}
