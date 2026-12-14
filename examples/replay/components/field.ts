@@ -6,7 +6,6 @@ import { formOf, type UiForm } from "./form.js";
 const ATTRIBUTE_ARIA_DESCRIBEDBY = "aria-describedby";
 const ATTRIBUTE_ARIA_INVALID = "aria-invalid";
 export const ERROR_ID = "error";
-/** penpot-design-to-code's `formOptionalMarker` and `formRequiredMarker` (`data/app/settings.json`). */
 const MARKER_OPTIONAL = "(optional)";
 const MARKER_REQUIRED = "(required)";
 const RULE_REQUIRED = "required";
@@ -28,11 +27,11 @@ interface FieldProps {
 }
 
 /**
- * Base for the form fields: a label with its "(required)" or "(optional)" marker, the controls,
- * and the error. The value lives in the form state (or in the `$binding` passed as `value`), so
- * actions send it with the form. While a field is interactive and has rules, it registers them
- * with its form's validator, as vue-lang's fields do. The template holds `LABEL_MARKUP` in an
- * `.input-label` and `ERROR_MARKUP`.
+ * Base for the form fields: a label with its "(required)" or "(optional)" marker (on a field that
+ * can have rules), the controls, and the error. The value lives in the form state (or in the
+ * `$binding` passed as `value`), so actions send it with the form. While a field is interactive
+ * and has rules, it registers them with its form's validator, as vue-lang's fields do. The
+ * template holds `LABEL_MARKUP` in an `.input-label` and `ERROR_MARKUP`.
  */
 export abstract class FieldElement<Props extends FieldProps> extends ExampleElement<Props> {
   #error = this.query<HTMLElement>(".error-message");
@@ -45,6 +44,8 @@ export abstract class FieldElement<Props extends FieldProps> extends ExampleElem
 
   /** Stored with a form field's value, so the app can tell fields apart. */
   protected abstract readonly componentType: string;
+  /** False for a field that takes no rules, which can't be required, so a marker would say nothing. */
+  protected readonly hasMarker: boolean = true;
 
   connectedCallback() {
     this.#form = formOf(this);
@@ -101,7 +102,8 @@ export abstract class FieldElement<Props extends FieldProps> extends ExampleElem
     // No marker while the rules may still stream in, so it doesn't change from optional to required
     const isRuleKnown = this.props.rules !== undefined || this.isInteractive;
     const isRequired = rules.some((rule) => rule.type === RULE_REQUIRED);
-    this.#marker.textContent = isRuleKnown ? (isRequired ? MARKER_REQUIRED : MARKER_OPTIONAL) : "";
+    const marker = isRequired ? MARKER_REQUIRED : MARKER_OPTIONAL;
+    this.#marker.textContent = this.hasMarker && isRuleKnown ? marker : "";
     const field = this.field();
     this.updateControls(field);
     this.#register(field);

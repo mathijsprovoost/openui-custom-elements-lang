@@ -1,5 +1,5 @@
 /* The one stylesheet every element's shadow root adopts (components/base.ts). It carries the layer
-   order, because a shadow tree doesn't inherit the document's, and the portfolio's reset and base
+   order, because a shadow tree doesn't inherit the document's, and the foundation's reset and base
    rules, which don't reach into a shadow root either. Tokens stay out: custom properties inherit
    from the document. */
 @import "./portfolio/cascade-layers.css";

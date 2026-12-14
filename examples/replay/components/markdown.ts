@@ -7,7 +7,7 @@ import { marked } from "marked";
 
 const ABSOLUTE_URL = /^https?:\/\//i;
 
-/** The portfolio's link treatment for stored HTML, as its `renderProse` applies it. */
+/** The foundation's link treatment for links in stored HTML. */
 const PROSE_LINK_CLASSES = "text-link text-hover-underline";
 
 // Links get the prose classes, and a link to another site opens in a new tab without a referrer

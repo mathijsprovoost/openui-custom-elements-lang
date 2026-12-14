@@ -1,8 +1,7 @@
-/* After penpot-design-to-code's choice-field.css (commit 3f3326f). Changes: an invalid control is
-   marked by `[aria-invalid="true"]` instead of `:user-invalid`, because validation runs in JS; an
-   item can carry a description under its label (`__text`, `__description`), so the disabled color
-   reaches the label through the field's `:has()` rather than a sibling selector; the field also
-   lays out a switch (toggle.css). */
+/* An invalid control is marked by `[aria-invalid="true"]`, not `:user-invalid`, because validation
+   runs in JS. An item can carry a description under its label (`__text`, `__description`), so the
+   disabled color reaches the label through the field's `:has()` rather than a sibling selector.
+   The field also lays out a switch (toggle.css). */
 @layer component {
   .choice-field {
     display: flex;

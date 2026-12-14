@@ -1,6 +1,6 @@
 @layer component {
-  /* What markdown adds to the portfolio's rich text (TextContent) and inline text (a Callout's
-     description): code, code blocks and quotations, which the portfolio's prose never has. Stored
+  /* What markdown adds to the foundation's rich text (TextContent) and inline text (a Callout's
+     description): code, code blocks and quotations, which rich-text.css doesn't style. Stored
      HTML, so its elements carry no classes. */
   :where(.rich-text, .callout__description) {
     code {

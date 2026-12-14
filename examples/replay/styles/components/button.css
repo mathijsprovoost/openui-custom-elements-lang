@@ -1,8 +1,7 @@
 @layer component {
-  /* After the portfolio's button.css, with a minimum height instead of its fixed 40px, so a long
-     label wraps onto more lines. OpenUI's three variants map as: primary is the portfolio's primary,
-     outline its secondary (an outlined button), and secondary a fill in the chip background, which
-     the portfolio has no button for. */
+  /* A minimum height instead of a fixed 40px, so a long label wraps onto more lines. OpenUI's three
+     variants map as: primary is the design's primary button, outline its secondary (an outlined
+     button), and secondary a fill in the chip background, which the design has no button for. */
   .button {
     position: relative;
     display: inline-flex;

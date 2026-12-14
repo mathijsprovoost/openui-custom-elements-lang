@@ -1,6 +1,6 @@
-/* Copied from penpot-design-to-code's error-message.css (commit 3f3326f). One change: the message
-   wraps anywhere, because it can quote a long value. The element is always present and empty when
-   there is no error, so `:empty` collapses it and `aria-describedby` can point at it for good. */
+/* The message wraps anywhere, because it can quote a long value. The element is always present
+   and empty when there is no error, so `:empty` collapses it and `aria-describedby` can point at
+   it for good. */
 @layer component {
   .error-message {
     display: flex;

@@ -2,7 +2,7 @@ import type { z } from "zod/v4";
 import type { CardSchema } from "../definitions.js";
 import { ExampleElement, setOptionalText } from "./base.js";
 
-/** A titled group: the portfolio's card background, a header, and the children in the default slot. */
+/** A titled group: the card background, a header, and the children in the default slot. */
 export class UiCard extends ExampleElement<z.infer<typeof CardSchema>> {
   #description = this.query<HTMLElement>(".card__description");
   #title = this.query<HTMLElement>(".card__title");

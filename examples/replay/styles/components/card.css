@@ -4,9 +4,9 @@
     padding: var(--block-padding);
   }
 
-  /* The portfolio's card-background.css at rest, without the turn of its interactive variant: that
-     ring turns through a registered angle, and @property is ignored in a shadow root's stylesheet.
-     At an angle of 0 its gradient is these stops: the highlight mixes in by sin(0) = 0. */
+  /* The card background at rest, without the turn of its interactive variant: that ring turns
+     through a registered angle, and @property is ignored in a shadow root's stylesheet. At an
+     angle of 0 its gradient is these stops: the highlight mixes in by sin(0) = 0. */
   .card-background {
     position: absolute;
     inset: 0;

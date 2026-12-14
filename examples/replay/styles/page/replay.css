@@ -42,7 +42,7 @@
   }
 
   /* After form-field.css in page.css, so it wins over .form-field__control, which it ties with:
-     the font, and a height from its rows instead of penpot's fixed textarea height. */
+     the font, and a height from its rows instead of the fixed textarea height. */
   .replay__program {
     height: auto;
     font-family: ui-monospace, monospace;

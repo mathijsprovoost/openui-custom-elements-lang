@@ -3,7 +3,7 @@ import type { TextContentSchema } from "../definitions.js";
 import { ExampleElement } from "./base.js";
 import { renderMarkdown } from "./markdown.js";
 
-/** A block of markdown, drawn with the portfolio's rich-text styles. */
+/** A block of markdown, drawn with the foundation's rich-text styles. */
 export class UiTextContent extends ExampleElement<z.infer<typeof TextContentSchema>> {
   #body = this.query<HTMLElement>(".rich-text");
   #text: string | null = null;

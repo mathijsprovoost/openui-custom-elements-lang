@@ -1,6 +1,6 @@
-/* After penpot-design-to-code's toggle.css (commit 3f3326f). Changes: only the switch itself
-   (`__input`), which a `.choice-field` lays out beside its label here; it keeps its size in that
-   row and shows `not-allowed` while disabled. Its `appearance: none` is the reset's. */
+/* Only the switch itself (`__input`), which a `.choice-field` lays out beside its label: it keeps
+   its size in that row and shows `not-allowed` while disabled. Its `appearance: none` is the
+   reset's. */
 @layer component {
   .toggle__input {
     flex-shrink: 0;

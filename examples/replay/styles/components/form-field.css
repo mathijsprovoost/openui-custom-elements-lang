@@ -1,8 +1,6 @@
-/* After penpot-design-to-code's form-field.css (commit 3f3326f). Changes: an invalid field is
-   marked by `[aria-invalid="true"]` instead of `:user-invalid`, because validation runs in JS and
-   the controls carry no native rules; the controls set the base letter-spacing, which the UA
-   resets to `normal` on form controls; the hidden-field animation and the hint are left out,
-   because nothing here uses them. */
+/* An invalid field is marked by `[aria-invalid="true"]`, not `:user-invalid`, because validation
+   runs in JS and the controls carry no native rules. The controls set the base letter-spacing,
+   which the UA resets to `normal` on form controls. */
 @layer component {
   .form-field,
   .form-field__control,
@@ -23,7 +21,7 @@
     --outline-color-focus-visible: var(--color-text-accent);
 
     display: block;
-    height: var(--input-field-height); /* not token-bound in Penpot */
+    height: var(--input-field-height); /* not token-bound in the design */
     padding-inline: var(--spacing-times-0_75);
     border: var(--stroke-width-base) solid var(--color-border-divider);
     border-radius: var(--border-radius-base);
@@ -59,7 +57,7 @@
 
     &:where(textarea) {
       min-height: var(--input-field-height);
-      height: 120px; /* not token-bound in Penpot */
+      height: 120px; /* not token-bound in the design */
 
       /* (control height − line box) / 2 — matches the single-line input's vertical centering */
       padding-block: 9px;
@@ -137,7 +135,7 @@
       :where(option, legend) {
         display: flex;
         align-items: center;
-        height: var(--input-field-height); /* not token-bound in Penpot (matches the control) */
+        height: var(--input-field-height); /* not token-bound in the design (matches the control) */
         max-width: 90vw;
         padding-inline: var(--spacing-times-0_75) var(--spacing-times-0_5);
       }

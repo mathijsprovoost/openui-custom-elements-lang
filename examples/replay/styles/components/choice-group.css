@@ -1,5 +1,4 @@
-/* After penpot-design-to-code's choice-group.css (commit 3f3326f). Changes: the groups here are
-   always stacked, so the inline modifier is left out, and so is the hint, which nothing uses. */
+/* The groups are always stacked, so there is no inline variant. */
 @layer component {
   .choice-group,
   .choice-group__content,

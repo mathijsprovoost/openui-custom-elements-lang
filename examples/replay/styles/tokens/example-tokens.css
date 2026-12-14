@@ -1,6 +1,6 @@
 @layer tokens {
-  /* The portfolio has no success color: the example's own, for a success Callout and a rising
-     Stat, at about the lightness of the portfolio's warning text in each theme. */
+  /* The foundation has no success color: the example's own, for a success Callout and a rising
+     Stat, at about the lightness of the warning text in each theme. */
   [data-theme="light"] {
     --color-text-success: oklch(48% 0.12 155deg);
   }

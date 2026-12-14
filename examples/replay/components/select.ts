@@ -5,8 +5,8 @@ import { ControlFieldElement } from "./field.js";
 const DEFAULT_PLACEHOLDER = "Select";
 
 /**
- * An option whose text sits in a `.text-ellipsis` span, as penpot-design-to-code's select draws it.
- * Not `new Option()`, which happy-dom lacks, so the element also runs there.
+ * An option whose text sits in a `.text-ellipsis` span, so a long option is cut off in the
+ * picker. Not `new Option()`, which happy-dom lacks, so the element also runs there.
  */
 export const createOption = (text: string, value: string): HTMLOptionElement => {
   const option = document.createElement("option");
@@ -19,10 +19,10 @@ export const createOption = (text: string, value: string): HTMLOptionElement => 
 };
 
 /**
- * penpot-design-to-code's select: native, with its caret drawn by `.form-field__select`, and in
- * browsers with `appearance: base-select` a picker of its own, whose button shows the chosen option
- * through `<selectedcontent>`. The placeholder is a first option that can't be picked again.
- * Picking an option stores and checks it at once, as the Vue example's select does.
+ * A native select, with its caret drawn by `.form-field__select`, and in browsers with
+ * `appearance: base-select` a picker of its own, whose button shows the chosen option through
+ * `<selectedcontent>`. The placeholder is a first option that can't be picked again. Picking an
+ * option stores and checks it at once, as the Vue example's select does.
  */
 export class UiSelect extends ControlFieldElement<z.infer<typeof SelectSchema>, HTMLSelectElement> {
   protected readonly componentType = "select";

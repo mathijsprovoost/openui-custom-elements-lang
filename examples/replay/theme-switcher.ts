@@ -1,8 +1,7 @@
 /**
- * The page's Light, Dark and Auto switch: ported from the portfolio's `js/theme-switcher.js`
- * (commit 16faaf9) without its analytics call, and under a storage key of its own, because the
- * portfolio's `theme` would be shared with any other project served on the same port. The inline
- * script in `index.html` reads the same key before the first paint.
+ * The page's Light, Dark and Auto switch, under a storage key of its own: a generic `theme` would
+ * be shared with any other project served on the same port. The inline script in `index.html`
+ * reads the same key before the first paint.
  */
 const MEDIA_QUERY_COLOR_SCHEME_DARK = "(prefers-color-scheme: dark)";
 const PREFERENCE_AUTO = "auto";

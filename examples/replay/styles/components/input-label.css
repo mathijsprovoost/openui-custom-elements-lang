@@ -1,4 +1,3 @@
-/* Copied from penpot-design-to-code's input-label.css (commit 3f3326f), unchanged. */
 @layer component {
   .input-label {
     display: flex;

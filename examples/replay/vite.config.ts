@@ -6,7 +6,7 @@ const ROOT = import.meta.dirname;
 const SRC = path.resolve(ROOT, "../../src");
 
 export default defineConfig({
-  // The portfolio's CSS uses @custom-media (its own build runs postcss-preset-env)
+  // The foundation's CSS uses @custom-media
   css: {
     lightningcss: { drafts: { customMedia: true } },
     transformer: "lightningcss",
