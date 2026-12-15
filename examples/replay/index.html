@@ -48,40 +48,49 @@
         </theme-switcher>
       </div>
 
-      <section class="replay__source" aria-labelledby="source-title">
-        <h2 class="replay__heading" id="source-title">Response</h2>
-        <div class="form-field">
-          <label class="input-label" for="source"><span class="input-label__text">Source</span></label>
-          <div class="form-field__select">
-            <select class="form-field__control" id="source">
-              <button type="button"><selectedcontent class="text-ellipsis"></selectedcontent></button>
-            </select>
-          </div>
-        </div>
-        <div class="form-field">
-          <label class="input-label" for="program">
-            <span class="input-label__text">Program (edit or paste one to stream it)</span>
-          </label>
-          <textarea class="form-field__control replay__program" id="program" rows="12" spellcheck="false"></textarea>
-        </div>
-        <div class="replay__controls">
-          <button class="button button--primary" id="play" type="button">Play</button>
-          <button class="button button--outline" id="restart" type="button">Restart</button>
-          <div class="form-field replay__speed">
-            <label class="input-label" for="speed"><span class="input-label__text">Speed</span></label>
+      <div class="replay__aside">
+        <section class="replay__source" aria-labelledby="source-title">
+          <h2 class="replay__heading" id="source-title">Response</h2>
+          <div class="form-field">
+            <label class="input-label" for="source"><span class="input-label__text">Source</span></label>
             <div class="form-field__select">
-              <select class="form-field__control" id="speed">
+              <select class="form-field__control" id="source">
                 <button type="button"><selectedcontent class="text-ellipsis"></selectedcontent></button>
-                <option value="0.5"><span class="text-ellipsis">0.5×</span></option>
-                <option value="1" selected><span class="text-ellipsis">1×</span></option>
-                <option value="2"><span class="text-ellipsis">2×</span></option>
-                <option value="4"><span class="text-ellipsis">4×</span></option>
-                <option value="instant"><span class="text-ellipsis">Instant</span></option>
               </select>
             </div>
           </div>
-        </div>
-      </section>
+          <div class="form-field">
+            <label class="input-label" for="program">
+              <span class="input-label__text">Program (edit or paste one to stream it)</span>
+            </label>
+            <textarea class="form-field__control replay__program" id="program" rows="12" spellcheck="false"></textarea>
+          </div>
+          <div class="replay__controls">
+            <button class="button button--primary" id="play" type="button">Play</button>
+            <button class="button button--outline" id="restart" type="button">Restart</button>
+            <div class="form-field replay__speed">
+              <label class="input-label" for="speed"><span class="input-label__text">Speed</span></label>
+              <div class="form-field__select">
+                <select class="form-field__control" id="speed">
+                  <button type="button"><selectedcontent class="text-ellipsis"></selectedcontent></button>
+                  <option value="0.5"><span class="text-ellipsis">0.5×</span></option>
+                  <option value="1" selected><span class="text-ellipsis">1×</span></option>
+                  <option value="2"><span class="text-ellipsis">2×</span></option>
+                  <option value="4"><span class="text-ellipsis">4×</span></option>
+                  <option value="instant"><span class="text-ellipsis">Instant</span></option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="replay__events" aria-labelledby="events-title">
+          <h2 class="replay__heading" id="events-title">Events</h2>
+          <ol class="replay__log" id="event-log"></ol>
+          <h3 class="replay__subheading">State</h3>
+          <pre class="replay__state" id="state">{}</pre>
+        </section>
+      </div>
 
       <section class="replay__output" id="output" aria-labelledby="output-title">
         <h2 class="replay__heading" id="output-title">Rendered</h2>
@@ -90,13 +99,7 @@
           <span id="request-text"></span>
         </p>
         <openui-renderer></openui-renderer>
-      </section>
-
-      <section class="replay__events" aria-labelledby="events-title">
-        <h2 class="replay__heading" id="events-title">Events</h2>
-        <ol class="replay__log" id="event-log"></ol>
-        <h3 class="replay__subheading">State</h3>
-        <pre class="replay__state" id="state">{}</pre>
+        <div class="replay__follow-ups" id="follow-ups"></div>
       </section>
     </main>
   </body>

@@ -1,11 +1,44 @@
 @layer tokens {
+  :root {
+    /* The side padding of every box (card, stat, callout, request), so their text lines up. */
+    --box-padding-inline: var(--spacing-base);
+    --font-family-mono: Hack, ui-monospace, monospace;
+  }
+
   /* The foundation has no success color: the example's own, for a success Callout and a rising
-     Stat, at about the lightness of the warning text in each theme. */
+     Stat, at about the lightness of the warning text in each theme. A control's border and a
+     switch's knob are the example's own too: they reach 3:1 against what is behind them (WCAG 2.1
+     AA, 1.4.11), which the divider borders don't. */
   [data-theme="light"] {
+    --callout-chroma: 0.03;
+    --callout-lightness: 95%;
+    --callout-tint: 100%;
+    --color-background-knob: var(--color-background-disabled);
+    --color-background-knob-checked: var(--color-background-button);
+    --color-border-control: oklch(28.81% 0.093 274.06deg / 0.55);
     --color-text-success: oklch(48% 0.12 155deg);
   }
 
+  /* The foundation's dark surfaces and text have a hue that leans to cyan, which reads as green
+     this close to gray. They keep their lightness and chroma here, with the hue of its navy
+     (--color-text-on-inverted). The borders take the lavender of its disabled button's stroke: at
+     their opacity, a change of hue alone doesn't show. */
   [data-theme="dark"] {
+    --callout-chroma: c; /* the variant's own, as is its lightness */
+    --callout-lightness: l;
+    --callout-tint: 16%; /* stronger: the navy card cancels out a weaker amber */
+    --color-background-card: oklch(27.15% 0.0131 274.06deg);
+    --color-background-input: oklch(24.98% 0.0213 274.06deg);
+    --color-background-knob: var(--color-text-secondary);
+    --color-background-knob-checked: var(--color-border-button);
+    --color-background-page: oklch(18.91% 0.0163 274.06deg);
+    --color-background-selection: oklch(92.65% 0.0159 274.06deg / 0.1);
+    --color-border-control: oklch(79.04% 0.0593 284.96deg / 0.55);
+    --color-border-divider: oklch(79.04% 0.0593 284.96deg / 0.26);
+    --color-border-divider-subtle: oklch(79.04% 0.0593 284.96deg / 0.1);
+    --color-text-disabled: oklch(67.49% 0.0298 274.06deg);
+    --color-text-primary: oklch(92.65% 0.0159 274.06deg);
+    --color-text-primary-emphasis: oklch(97.2% 0.0078 274.06deg);
     --color-text-success: oklch(80% 0.15 155deg);
   }
 

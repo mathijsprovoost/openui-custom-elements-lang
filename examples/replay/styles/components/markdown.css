@@ -1,18 +1,7 @@
 @layer component {
-  /* What markdown adds to the foundation's rich text (TextContent) and inline text (a Callout's
-     description): code, code blocks and quotations, which rich-text.css doesn't style. Stored
-     HTML, so its elements carry no classes. */
-  :where(.rich-text, .callout__description) {
-    code {
-      padding: 0.1em 0.35em;
-      background: var(--color-background-chip);
-      border-radius: var(--spacing-times-0_25);
-      font-family: ui-monospace, monospace;
-      font-size: 0.9em;
-      overflow-wrap: anywhere;
-    }
-  }
-
+  /* What markdown adds to the foundation's rich text (TextContent): code blocks and quotations,
+     which rich-text.css doesn't style. Inline code is styled in base/code.css. Stored HTML, so its
+     elements carry no classes. */
   .rich-text {
     pre {
       margin: 0;
@@ -20,12 +9,6 @@
       background: var(--color-background-chip);
       border-radius: var(--border-radius-base);
       overflow: auto hidden;
-
-      code {
-        padding: 0;
-        background: none;
-        overflow-wrap: normal;
-      }
     }
 
     blockquote {

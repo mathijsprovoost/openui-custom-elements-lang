@@ -4,7 +4,7 @@
   .choice-group__content,
   .choice-group__items,
   .choice-group__messages {
-    width: 100%;
+    inline-size: 100%;
   }
 
   .choice-group {
@@ -14,7 +14,7 @@
        flex sibling — the fieldset must stay display: block because Safari ignores the
        legend float when the fieldset itself is a flex container (WebKit bug 172999). */
     .input-label {
-      margin-bottom: var(--row-gap);
+      margin-block-end: var(--row-gap);
     }
   }
 
@@ -28,7 +28,7 @@
     --row-gap-messages: calc(var(--row-gap) * 2);
 
     > *:not(:empty) {
-      padding-top: var(--row-gap-messages);
+      padding-block-start: var(--row-gap-messages);
     }
   }
 }

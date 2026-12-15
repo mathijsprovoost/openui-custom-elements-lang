@@ -21,7 +21,7 @@
   .choice-field__text {
     display: flex;
     flex-direction: column;
-    min-width: 0;
+    min-inline-size: 0;
   }
 
   .choice-field__label {
@@ -41,9 +41,9 @@
 
     flex-shrink: 0;
     position: relative;
-    width: var(--spacing-times-1_5);
-    height: var(--spacing-times-1_5);
-    border: var(--stroke-width-base) solid var(--color-border-divider);
+    inline-size: var(--spacing-times-1_5);
+    block-size: var(--spacing-times-1_5);
+    border: var(--stroke-width-base) solid var(--color-border-control);
     background: var(--color-background-input);
     cursor: inherit;
     transition: border-color var(--transition-duration-default) var(--timing-function-default);
@@ -84,7 +84,7 @@
         position: absolute;
         inset: 0;
         margin: auto;
-        width: 18px;
+        inline-size: 18px;
         aspect-ratio: 1;
         background: url("/icon/radio-dot-default.svg") center / contain no-repeat;
         scale: 0;

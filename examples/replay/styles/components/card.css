@@ -1,7 +1,7 @@
 @layer component {
   .card {
     position: relative;
-    padding: var(--block-padding);
+    padding: var(--box-padding-inline);
   }
 
   /* The card background at rest, without the turn of its interactive variant: that ring turns
@@ -48,7 +48,10 @@
 
   .card__header {
     gap: var(--spacing-times-0_25);
-    margin-block-end: var(--spacing-base);
+
+    /* Up by about the space above the capitals in the title's line, so the title looks as far from
+       the top of the card as from its side. */
+    margin-block: calc(var(--spacing-times-0_25) * -1) var(--spacing-base);
   }
 
   .card__title {

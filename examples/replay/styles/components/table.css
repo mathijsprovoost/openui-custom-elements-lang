@@ -5,9 +5,19 @@
   }
 
   .table__table {
-    width: 100%;
+    inline-size: 100%;
     border-collapse: collapse;
     font: var(--font-body-normal-compact);
+
+    /* Fades in fast and out slowly: the hovered row's own duration applies on the way in. */
+    tbody tr {
+      transition: background-color 0.5s var(--timing-function-default);
+
+      &:hover {
+        background: var(--color-background-selection);
+        transition-duration: var(--transition-duration-default);
+      }
+    }
   }
 
   .table__caption {
@@ -35,7 +45,8 @@
 
   .table__cell--head {
     border-block-end-color: var(--color-border-divider);
-    font-weight: var(--font-weight-semibold);
+    font: var(--font-caption-normal);
+    color: var(--color-text-secondary);
   }
 
   .table__cell--number {

@@ -265,4 +265,4 @@ Measured with the OpenUI Lang 1.0 conformance fixtures from the `@openuidev/lang
 
 ## License
 
-[MIT](LICENSE). The conformance fixtures and the example's component definitions come from [OpenUI](https://github.com/thesysdev/openui) (MIT, Thesys Inc.). The example's font, Plus Jakarta Sans, has its own [license](examples/replay/public/portfolio/font/OFL.txt).
+[MIT](LICENSE). The conformance fixtures and the example's component definitions come from [OpenUI](https://github.com/thesysdev/openui) (MIT, Thesys Inc.). The example's fonts have their own licenses: [Plus Jakarta Sans](examples/replay/public/portfolio/font/OFL.txt) and [Hack](examples/replay/public/font/LICENSE.md).

@@ -8,11 +8,9 @@ import "openui-custom-elements-lang/define";
 import { afterEach, describe, expect, it } from "vitest";
 import "../examples/replay/components/index.js";
 import { library } from "../examples/replay/library.js";
-import type { Recording } from "../examples/replay/player.js";
+import { findAnswer, programOf, RECORDINGS } from "../examples/replay/recordings.js";
 
-const RECORDINGS = Object.entries(
-  import.meta.glob<Recording>("../examples/replay/recordings/*.json", { eager: true, import: "default" }),
-);
+const FOLLOW_UPS = RECORDINGS.filter((recording) => recording.follows !== undefined);
 
 const draw = () => {
   const renderer = document.createElement("openui-renderer");
@@ -29,7 +27,9 @@ it("finds the recordings", () => {
   expect(RECORDINGS.length).toBeGreaterThan(0);
 });
 
-describe.each(RECORDINGS)("%s", (_path, { chunks }) => {
+describe.each(RECORDINGS)("$id", (recording) => {
+  const { chunks } = recording;
+
   it("streams without errors, and keeps every element it draws", async () => {
     const renderer = draw();
     const errors: OpenUIError[] = [];
@@ -53,17 +53,33 @@ describe.each(RECORDINGS)("%s", (_path, { chunks }) => {
     expect([...seen].filter((element) => !renderer.contains(element))).toEqual([]);
   });
 
-  it("runs the action of its last button", async () => {
+  it.runIf(programOf(recording).includes("Button("))("runs the action of its last button", async () => {
     const renderer = draw();
     const actions: ActionEvent[] = [];
     renderer.addEventListener("openui-action", (event) => {
       actions.push((event as CustomEvent<ActionEvent>).detail);
     });
-    renderer.response = chunks.map(({ text }) => text).join("");
+    renderer.response = programOf(recording);
     await renderer.settled();
 
     const button = [...renderer.querySelectorAll("ui-button")].at(-1);
     button?.shadowRoot?.querySelector("button")?.click();
     await expect.poll(() => actions.length).toBe(1);
   });
+});
+
+// Recording the other reply again can change what its buttons send
+it.each(FOLLOW_UPS)("$id answers a button of $follows", async (followUp) => {
+  const source = RECORDINGS.find(({ id }) => id === followUp.follows);
+  const renderer = draw();
+  const requests: string[] = [];
+  renderer.addEventListener("openui-action", (event) => {
+    requests.push((event as CustomEvent<ActionEvent>).detail.humanFriendlyMessage);
+  });
+  renderer.response = source ? programOf(source) : "";
+  await renderer.settled();
+
+  for (const button of renderer.querySelectorAll("ui-button")) button.shadowRoot?.querySelector("button")?.click();
+  await expect.poll(() => requests).toContain(followUp.prompt);
+  expect(findAnswer(followUp.follows, followUp.prompt)?.id).toBe(followUp.id);
 });

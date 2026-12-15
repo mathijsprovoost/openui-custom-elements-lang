@@ -1,0 +1,12 @@
+@layer base {
+  /* The code font: Hack's own subset of the regular weight, from hack-font 3.3.0. A character it
+     lacks falls back to the next font in --font-family-mono. Declared for the document, which also
+     covers the shadow roots. A new version needs a new filename. */
+  @font-face {
+    font-display: swap;
+    font-family: Hack;
+    font-style: normal;
+    font-weight: 400;
+    src: url("/font/hack-v3.3.0-subset.woff2") format("woff2");
+  }
+}

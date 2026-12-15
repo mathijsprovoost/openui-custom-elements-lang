@@ -1,20 +1,35 @@
 @layer component {
-  /* The variant's color draws the icon and tints the background. The icon is the height of the
-     title's first line: 15px at a line height of 1.35 is 20px. */
+  /* The variant's color draws the icon and tints the background. The tint is mixed in oklab: oklch
+     also mixes the hues, which left a red or amber tint on the navy card looking blue. A theme sets
+     the lightness and chroma the color has in the mix: the light theme's dark text colors would tint
+     gray. The hue is read from the variant's color, not from the mix: Chrome drops a faint
+     mix's hue, which made every callout pink. */
   .callout {
     display: flex;
     gap: var(--spacing-times-0_75);
-    padding: var(--spacing-times-0_75) var(--spacing-base);
-    background: color-mix(in oklch, var(--variant-color) 8%, var(--color-background-card));
+    /* Less the border, so the text lines up with that of the boxes without one. */
+    padding: var(--spacing-times-0_75) calc(var(--box-padding-inline) - var(--stroke-width-base));
+    background: color-mix(
+      in oklab,
+      oklch(from var(--variant-color) var(--callout-lightness) var(--callout-chroma) h) var(--callout-tint),
+      var(--color-background-card)
+    );
     border: var(--stroke-width-base) solid var(--color-border-divider-subtle);
     border-radius: var(--border-radius-base-plus);
   }
 
+  /* 24px, centered on the title's first line, which is 20px high (15px at 1.35): up by half the
+     difference. */
   .callout__icon {
     flex-shrink: 0;
-    width: var(--spacing-times-1_25);
-    height: auto;
+    align-self: flex-start;
+    inline-size: var(--spacing-times-1_5);
+    block-size: auto;
     aspect-ratio: 1;
+    margin-block-start: calc(var(--spacing-times-0_125) * -1);
+
+    /* The drawing starts about 2px inside its box: this puts the drawing on the padding's edge. */
+    margin-inline-start: calc(var(--spacing-times-0_125) * -1);
     color: var(--variant-color);
   }
 
@@ -22,7 +37,7 @@
     display: flex;
     flex-direction: column;
     gap: var(--spacing-times-0_25);
-    min-width: 0;
+    min-inline-size: 0;
   }
 
   .callout__title {

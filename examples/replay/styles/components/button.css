@@ -6,8 +6,8 @@
     position: relative;
     display: inline-flex;
     align-items: center;
-    max-width: 100%;
-    min-height: 40px;
+    max-inline-size: 100%;
+    min-block-size: 40px;
     padding: var(--spacing-times-0_5) var(--spacing-base);
     border-radius: var(--border-radius-base);
     font: var(--font-body-emphasis);
@@ -92,6 +92,29 @@
 
     &:hover {
       border-color: var(--color-border-divider);
+    }
+  }
+
+  /* The replay page marks a button whose question has no recorded answer (main.ts). Not a primary
+     one, whose ::after is its stroke: it submits a form, which the page does show. */
+  :host([data-unanswered]) .button:not(.button--primary)::after {
+    content: "";
+    content: "" / "(no recorded answer)";
+    flex-shrink: 0;
+    inline-size: 14px;
+    aspect-ratio: 1;
+    margin-inline-start: var(--spacing-times-0_5);
+    background: var(--color-text-disabled); /* quieter than the label, and still over 3:1 */
+    mask: url("/icon/chat-slash-bold.svg") center / contain no-repeat;
+  }
+
+  @media (--forced-colors) {
+    :host([data-unanswered]) .button:not(.button--primary)::after {
+      background: ButtonText;
+    }
+
+    :host([data-unanswered]) .button[disabled]:not(.button--primary)::after {
+      background: GrayText;
     }
   }
 }

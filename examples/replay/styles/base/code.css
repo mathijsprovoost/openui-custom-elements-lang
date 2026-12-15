@@ -1,0 +1,25 @@
+@layer base {
+  /* Every <code>, on the page and in the elements' shadow roots, so inline code looks the same
+     wherever it is written. The size follows the text around it, the color doesn't: secondary text
+     is too faint on the chip background. */
+  code {
+    padding: 0.1em 0.35em;
+    background: var(--color-background-chip);
+    border-radius: var(--spacing-times-0_25);
+    font-family: var(--font-family-mono);
+    font-size: 0.85em;
+    color: var(--color-text-primary);
+    overflow-wrap: anywhere;
+  }
+
+  a code {
+    color: inherit;
+  }
+
+  /* A code block carries the background and padding itself. */
+  pre code {
+    padding: 0;
+    background: none;
+    overflow-wrap: normal;
+  }
+}

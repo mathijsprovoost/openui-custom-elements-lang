@@ -9,16 +9,6 @@ export interface Chunk {
   text: string;
 }
 
-/** A recorded reply, as `scripts/record.mjs` writes it. */
-export interface Recording {
-  chunks: Chunk[];
-  /** The model that replied. */
-  model: string;
-  /** The request it replied to. */
-  prompt: string;
-  title: string;
-}
-
 export interface Player {
   /** Show every remaining chunk at once and end the stream. */
   finish(): void;

@@ -3,7 +3,7 @@
   .replay {
     display: grid;
     gap: var(--spacing-times-2);
-    max-width: var(--container-max-width);
+    max-inline-size: var(--container-max-width);
     margin-inline: auto;
     padding: var(--block-padding-block-large) var(--container-padding-inline-start);
   }
@@ -15,11 +15,26 @@
     display: flex;
     flex-direction: column;
     gap: var(--spacing-base);
-    min-width: 0;
+    min-inline-size: 0;
   }
 
   .replay__header {
     gap: var(--spacing-times-0_5);
+  }
+
+  /* Below desktop its sections are the grid's own items, with the events after the output. */
+  .replay__aside {
+    display: contents;
+  }
+
+  .replay__events {
+    order: 1;
+  }
+
+  /* The selected theme's fill is under 3:1 against its neighbors in the dark theme, so a bright
+     ring marks it there, instead of the gradient that fades to brown. */
+  [data-theme="dark"] .segmented-control__item:has(:checked)::before {
+    background: var(--color-border-button) border-box;
   }
 
   .replay__title {
@@ -44,9 +59,10 @@
   /* After form-field.css in page.css, so it wins over .form-field__control, which it ties with:
      the font, and a height from its rows instead of the fixed textarea height. */
   .replay__program {
-    height: auto;
-    font-family: ui-monospace, monospace;
-    font-size: var(--font-size-small);
+    block-size: auto;
+    font-family: var(--font-family-mono);
+    font-size: 11px; /* below the smallest token */
+    line-height: var(--line-height-relaxed);
   }
 
   .replay__controls {
@@ -58,12 +74,38 @@
 
   /* Its own width at the end of the row, not .form-field's full width, which it ties with. */
   .replay__speed {
-    width: auto;
+    inline-size: auto;
     margin-inline-start: auto;
   }
 
+  /* What the reply's buttons asked, each with its answer. */
+  .replay__follow-ups,
+  .replay__follow-up {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-base);
+  }
+
+  .replay__follow-ups:empty {
+    display: none;
+  }
+
+  .replay__follow-up {
+    scroll-margin-block-start: var(--spacing-base);
+  }
+
+  /* As tall as the window while it is the last one, so its request can scroll to the top before
+     the answer has streamed in below it. */
+  .replay__follow-up--answer:last-child {
+    min-block-size: calc(100dvh - var(--spacing-base) * 2);
+  }
+
+  .replay__note {
+    color: var(--color-text-secondary);
+  }
+
   .replay__request {
-    padding: var(--spacing-times-0_75) var(--spacing-base);
+    padding: var(--spacing-times-0_75) var(--box-padding-inline);
     background: var(--color-background-chip);
     border-radius: var(--border-radius-base-plus);
     overflow-wrap: anywhere;
@@ -71,7 +113,8 @@
 
   .replay__request-label {
     display: block;
-    font: var(--font-caption-normal);
+    margin-block-end: var(--spacing-times-0_25);
+    font: var(--font-caption-emphasis);
     color: var(--color-text-secondary);
   }
 
@@ -88,6 +131,7 @@
     padding: var(--spacing-times-0_75);
     background: var(--color-background-chip);
     border-radius: var(--border-radius-base);
+    font-family: var(--font-family-mono);
     font-size: var(--font-size-small);
     overflow: auto hidden;
   }
@@ -102,9 +146,35 @@
       grid-column: 1 / -1;
     }
 
-    .replay__output {
-      grid-column: 2;
-      grid-row: 2 / span 2;
+    .replay__aside {
+      display: flex;
+      flex-direction: column;
+      gap: var(--spacing-times-2);
+      min-inline-size: 0;
+    }
+
+    /* The source and the events stay in view while the output grows, and the events scroll once
+       the two are taller than the window. A shorter window has no room for both. */
+    @media (height >= 720px) {
+      .replay__aside {
+        position: sticky;
+        inset-block-start: var(--spacing-base);
+        max-block-size: calc(100dvh - var(--spacing-base) * 2);
+      }
+
+      .replay__source {
+        flex-shrink: 0;
+      }
+
+      .replay__events {
+        min-block-size: 128px;
+        overflow: hidden auto;
+
+        /* The state scrolls sideways, so it would shrink to nothing before the events scroll. */
+        > * {
+          flex-shrink: 0;
+        }
+      }
     }
   }
 }

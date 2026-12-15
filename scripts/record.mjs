@@ -13,7 +13,7 @@
  */
 import { spawn, spawnSync } from "node:child_process";
 import console from "node:console";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { performance } from "node:perf_hooks";
@@ -27,6 +27,9 @@ const MODEL = "claude-sonnet-5-5";
 /**
  * The replies to record. The requests describe a need and leave the components to the model. They
  * bring their own made-up numbers and company, so the model has no reason to refuse or to guess.
+ *
+ * A reply that `follows` another answers one of its buttons: its prompt is the text that button
+ * sends, word for word, and the model gets the other request and reply as the conversation so far.
  */
 const REPLIES = {
   dashboard: {
@@ -37,6 +40,21 @@ const REPLIES = {
   form: {
     prompt: "I want to move my team at Fernhill Studio to a paid Northwind Notes plan. Ask me what you need to set it up.",
     title: "Form: move to a paid plan",
+  },
+  "dashboard-forecast": {
+    follows: "dashboard",
+    prompt: "Forecast next month's Northwind Notes usage based on these trends",
+    title: "Dashboard: forecast next month",
+  },
+  "dashboard-sales": {
+    follows: "dashboard",
+    prompt: "What could explain the drop in Northwind Notes activity for the Sales team?",
+    title: "Dashboard: why Sales dropped",
+  },
+  "dashboard-storage": {
+    follows: "dashboard",
+    prompt: "Suggest a storage cleanup plan for Northwind Notes",
+    title: "Dashboard: storage cleanup plan",
   },
 };
 
@@ -181,24 +199,47 @@ const problemsOf = ({ chunks, exitCode, result }, library, personalWords) => {
   return problems;
 };
 
+/** The request to send: a follow-up's comes with the recorded conversation before it. */
+const withConversation = ({ follows, prompt }) => {
+  if (!follows) return prompt;
+  const earlier = JSON.parse(readFileSync(path.join(DIR_RECORDINGS, `${follows}.json`), "utf8"));
+  const program = earlier.chunks.map((chunk) => chunk.text).join("");
+  if (!program.includes(JSON.stringify(prompt))) throw new Error(`No button of "${follows}" sends: ${prompt}`);
+  return `This is the conversation so far.
+
+<user>
+${earlier.prompt}
+</user>
+
+<assistant>
+${program.trim()}
+</assistant>
+
+Reply to the user's next message:
+
+${prompt}`;
+};
+
 /** One chunk per line, so a recording can be read and compared. */
 const toJson = ({ chunks, ...rest }) => {
   const lines = chunks.map((chunk) => `    ${JSON.stringify(chunk)}`).join(",\n");
-  const others = Object.entries(rest).map(([key, value]) => `  ${JSON.stringify(key)}: ${JSON.stringify(value)}`);
+  const known = Object.entries(rest).filter(([, value]) => value !== undefined);
+  const others = known.map(([key, value]) => `  ${JSON.stringify(key)}: ${JSON.stringify(value)}`);
   return `{\n${[`  "chunks": [\n${lines}\n  ]`, ...others].join(",\n")}\n}\n`;
 };
 
 const main = async () => {
   const id = process.argv[2] ?? "";
   if (!Object.hasOwn(REPLIES, id)) {
-    console.error(`Name the reply to record: ${Object.keys(REPLIES).join(" or ")}`);
+    console.error(`Name the reply to record: ${Object.keys(REPLIES).join(", ")}`);
     return 1;
   }
-  const { prompt, title } = REPLIES[id];
+  const { follows, prompt, title } = REPLIES[id];
+  const request = withConversation(REPLIES[id]);
   const personalWords = readPersonalWords();
   const { library, systemPrompt } = await loadExample();
   console.log(`Recording "${title}" with ${MODEL}…`);
-  const reply = await ask(prompt, systemPrompt);
+  const reply = await ask(request, systemPrompt);
   const problems = problemsOf(reply, library, personalWords);
   const program = reply.chunks.map((chunk) => chunk.text).join("");
 
@@ -212,7 +253,7 @@ const main = async () => {
 
   mkdirSync(DIR_RECORDINGS, { recursive: true });
   const file = path.join(DIR_RECORDINGS, `${id}.json`);
-  writeFileSync(file, toJson({ chunks: reply.chunks, model: MODEL, prompt, title }));
+  writeFileSync(file, toJson({ chunks: reply.chunks, follows, model: MODEL, prompt, title }));
   const seconds = ((reply.chunks.at(-1)?.t ?? 0) / 1000).toFixed(1);
   console.log(`Saved ${reply.chunks.length} chunks over ${seconds} s to ${file}\n\n${program}`);
   return 0;

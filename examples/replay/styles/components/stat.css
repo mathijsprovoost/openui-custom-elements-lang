@@ -4,8 +4,9 @@
     display: flex;
     flex-direction: column;
     gap: var(--spacing-times-0_25);
-    height: 100%;
-    padding: var(--spacing-times-0_75);
+    block-size: 100%;
+    /* Less the border, so the text lines up with that of the boxes without one. */
+    padding: var(--spacing-times-0_75) calc(var(--box-padding-inline) - var(--stroke-width-base));
     background: var(--color-background-card);
     border: var(--stroke-width-base) solid var(--color-border-divider-subtle);
     border-radius: var(--border-radius-base-plus);
@@ -37,8 +38,8 @@
 
   .stat__trend-icon {
     flex-shrink: 0;
-    width: 14px;
-    height: auto;
+    inline-size: 18px; /* the height of the text's line */
+    block-size: auto;
     aspect-ratio: 1;
   }
 

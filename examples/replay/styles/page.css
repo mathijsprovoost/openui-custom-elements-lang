@@ -19,6 +19,8 @@
    @property is ignored in a shadow root's stylesheet. Its rules style nothing on this page. */
 @import "./portfolio/component/rich-text.css";
 
+@import "./base/code.css";
+@import "./base/fonts.css";
 @import "./components/button.css";
 @import "./components/form-field.css";
 @import "./components/input-label.css";
