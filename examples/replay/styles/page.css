@@ -10,20 +10,26 @@
 @import "./portfolio/base/fonts.css";
 @import "./portfolio/base/motion.css";
 @import "./portfolio/component/segmented-control.css";
+@import "./portfolio/component/text-link.css";
 @import "./portfolio/reset.css";
 @import "./portfolio/tokens.css";
 @import "./portfolio/utility/focus.css";
 @import "./portfolio/utility/interaction.css";
 @import "./portfolio/utility/text.css";
 
-/* Registers --rich-text-em for the whole document: TextContent's shadow roots read it, and
-   @property is ignored in a shadow root's stylesheet. Its rules style nothing on this page. */
+/* For the page's explanation, and it registers --rich-text-em for the whole document:
+   TextContent's shadow roots read it, and @property is ignored in a shadow root's stylesheet. */
 @import "./portfolio/component/rich-text.css";
 
 @import "./base/code.css";
 @import "./base/fonts.css";
 @import "./components/button.css";
+@import "./components/callout.css";
+@import "./components/card.css";
 @import "./components/form-field.css";
+@import "./components/icon.css";
 @import "./components/input-label.css";
+@import "./components/text-link.css";
+@import "./page/program-examples.css";
 @import "./page/replay.css";
 @import "./tokens/example-tokens.css";

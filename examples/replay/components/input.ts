@@ -11,7 +11,7 @@ export class UiInput extends ControlFieldElement<z.infer<typeof InputSchema>, HT
   constructor() {
     super('<input class="form-field__control" id="control">');
     this.control.addEventListener("input", () => this.setValue(this.control.value));
-    this.control.addEventListener("blur", () => this.validate());
+    this.control.addEventListener("blur", () => this.validateOnLeave());
   }
 
   protected updateControl() {

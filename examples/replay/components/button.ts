@@ -23,23 +23,34 @@ const needsValidation = (action: unknown): boolean => {
   );
 };
 
+/** Whether an action puts `$variables` back to their defaults. */
+const isReset = (action: unknown): boolean => {
+  const steps = (action as Partial<ActionPlan> | undefined)?.steps;
+  return Array.isArray(steps) && steps.some((step) => step.type === ACTION_STEPS.Reset);
+};
+
 /** A button that runs its action: the label goes to the assistant when there is none. */
 export class UiButton extends ExampleElement<z.infer<typeof ButtonSchema>> {
   #button = this.query<HTMLButtonElement>("button");
 
   constructor() {
     super('<button type="button"></button>');
-    this.#button.addEventListener("click", () => this.#run());
+    this.#button.addEventListener("click", () => void this.#run());
   }
 
-  #run() {
+  /** Whether a click validates the form around the button before it sends. */
+  get isFormSubmit(): boolean {
+    const { action, variant } = this.props;
+    return formOf(this) !== null && (variant ?? DEFAULT_VARIANT) === "primary" && needsValidation(action);
+  }
+
+  async #run() {
     if (!this.openui || !this.isInteractive) return;
-    const { action, label, variant } = this.props;
-    const form = formOf(this);
-    if (form && (variant ?? DEFAULT_VARIANT) === "primary" && needsValidation(action)) {
-      if (!form.validate()) return;
-    }
-    void this.openui.triggerAction(label ?? "", formNameOf(this), action as ActionPlan | undefined);
+    const { action, label } = this.props;
+    if (this.isFormSubmit && !formOf(this)?.validate()) return;
+    await this.openui.triggerAction(label ?? "", formNameOf(this), action as ActionPlan | undefined);
+    // They are about the values the fields had before
+    if (isReset(action)) formOf(this)?.clearErrors();
   }
 
   protected update() {

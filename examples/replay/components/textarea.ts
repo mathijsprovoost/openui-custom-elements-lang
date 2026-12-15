@@ -9,7 +9,7 @@ export class UiTextarea extends ControlFieldElement<z.infer<typeof TextareaSchem
   constructor() {
     super('<textarea class="form-field__control" id="control"></textarea>');
     this.control.addEventListener("input", () => this.setValue(this.control.value));
-    this.control.addEventListener("blur", () => this.validate());
+    this.control.addEventListener("blur", () => this.validateOnLeave());
   }
 
   protected updateControl() {

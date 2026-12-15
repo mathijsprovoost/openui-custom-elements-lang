@@ -54,20 +54,33 @@
           <div class="form-field">
             <label class="input-label" for="source"><span class="input-label__text">Source</span></label>
             <div class="form-field__select">
-              <select class="form-field__control" id="source">
+              <select class="form-field__control" id="source" autocomplete="off">
                 <button type="button"><selectedcontent class="text-ellipsis"></selectedcontent></button>
               </select>
             </div>
           </div>
           <div class="form-field">
-            <label class="input-label" for="program">
-              <span class="input-label__text">Program (edit or paste one to stream it)</span>
-            </label>
-            <textarea class="form-field__control replay__program" id="program" rows="12" spellcheck="false"></textarea>
+            <div class="program-header">
+              <label class="input-label" for="program">
+                <span class="input-label__text">Program (edit or paste)</span>
+              </label>
+              <details class="program-examples" id="examples">
+                <summary class="program-examples__summary increase-hit-area">
+                  <span class="card-background"></span>
+                  <span class="program-examples__label">Examples</span>
+                  <span class="program-examples__icon"></span>
+                </summary>
+                <div class="program-examples__body">
+                  <div class="card-background"></div>
+                  <ul class="program-examples__list" id="example-list"></ul>
+                </div>
+              </details>
+            </div>
+            <textarea class="form-field__control replay__program" id="program" rows="12" autocomplete="off" spellcheck="false"></textarea>
           </div>
           <div class="replay__controls">
-            <button class="button button--primary focus-visible-donut" id="play" type="button">Play</button>
-            <button class="button button--outline focus-visible-donut" id="restart" type="button">Restart</button>
+            <button class="button button--primary focus-visible-donut" id="play" type="button" disabled>Play</button>
+            <button class="button button--outline focus-visible-donut" id="restart" type="button" disabled>Restart</button>
             <fieldset class="segmented-control" id="speed">
               <legend class="segmented-control__legend">Speed:</legend>
               <div class="segmented-control__items">
@@ -105,7 +118,44 @@
       </div>
 
       <section class="replay__output" id="output" aria-labelledby="output-title">
-        <h2 class="replay__heading" id="output-title">Rendered</h2>
+        <h2 class="replay__heading" id="output-title">How it works</h2>
+        <div class="rich-text" id="how-to">
+          <p>
+            This page replays answers that a model gave earlier, at the pace they streamed in. Nothing you do here is sent
+            to a model.
+          </p>
+          <div class="card">
+            <div class="card-background"></div>
+            <div class="card__content replay__steps">
+              <ol>
+                <li>
+                  <strong><a class="text-link text-hover-underline" id="source-link" href="#source">Choose a source</a>.</strong>
+                  The recordings are answers from Claude. The programs are written examples, such as the showcase with
+                  every component.
+                </li>
+                <li>
+                  <strong>Press Play.</strong> The interface appears here while the program streams in. You can pause it,
+                  restart it or change the speed.
+                </li>
+                <li>
+                  <strong>Use the interface.</strong> Fill in the fields and click the buttons. Many buttons ask a new
+                  question, and its recorded answer streams in below.
+                  <span class="replay__unanswered-icon" role="img" aria-label="A crossed-out speech bubble"></span>&nbsp;on a
+                  button means that its question has no recorded answer.
+                </li>
+                <li>
+                  <strong>See what your app would get.</strong> Every action is listed under Events, and the current values
+                  under State.
+                </li>
+              </ol>
+            </div>
+          </div>
+          <p>
+            You can also pick one of the short
+            <a class="text-link text-hover-underline" id="examples-link" href="#examples">Examples</a> above the program,
+            or edit or paste a program and press Play.
+          </p>
+        </div>
         <p class="replay__request" id="request" hidden>
           <span class="replay__request-label">Request</span>
           <span id="request-text"></span>

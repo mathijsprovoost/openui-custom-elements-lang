@@ -1,0 +1,165 @@
+/* The examples beside the program's label: a small card that opens a second one below the label,
+   over the program, so nothing on the page moves. */
+@layer component {
+  /* What the list is placed against: as wide as the field, and right above the program. */
+  .program-header {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-base);
+    margin-block-end: var(--spacing-times-0_5);
+
+    .input-label {
+      min-inline-size: 0;
+      margin-block-end: 0;
+    }
+  }
+
+  .program-examples {
+    flex-shrink: 0;
+  }
+
+  .program-examples__summary {
+    /* At least 44px high: what the card lacks is split over its top and bottom. */
+    --increase-hit-area-inset: min(0px, (100% - 44px) / 2) 0;
+
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-times-0_5);
+    padding: var(--spacing-times-0_25) var(--spacing-times-0_5);
+    border-radius: var(--border-radius-card);
+    corner-shape: var(--corner-shape-card);
+    list-style: none;
+    cursor: pointer;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    /* The border of the page's select, which it sits above, instead of the card's faint ring. */
+    .card-background {
+      border-color: var(--color-border-control);
+      transition:
+        border-color var(--transition-duration-default) var(--timing-function-default),
+        border-radius var(--transition-duration-default) var(--timing-function-default),
+        inset var(--transition-duration-default) var(--timing-function-default);
+
+      &::after {
+        content: none;
+      }
+    }
+
+    &:hover .card-background {
+      border-color: var(--color-border-button);
+    }
+
+    /* The focus ring goes around the background, which grows over a ring of the summary's own. */
+    &:focus-visible {
+      outline: none;
+
+      .card-background {
+        outline: var(--outline-focus-visible);
+        outline-offset: var(--outline-offset-focus-visible);
+      }
+    }
+
+    /* Grows by the same amount on every side. Not while it is open: it would touch the list. */
+    .program-examples:not([open]) > &:where(:hover, :focus-visible) .card-background {
+      inset: calc(var(--spacing-times-0_25) * -1);
+      border-radius: var(--border-radius-card-hover);
+    }
+  }
+
+  .program-examples__label,
+  .program-examples__title {
+    font: var(--font-body-emphasis-compact);
+  }
+
+  /* Positioned, so it paints above the card's background. */
+  .program-examples__label {
+    position: relative;
+  }
+
+  /* Not a link, so it needs the transparent underline a link gets from the browser and the reset,
+     which is colored on hover. */
+  .program-examples__title {
+    text-decoration-line: underline;
+    text-decoration-color: transparent;
+  }
+
+  /* Points at the list once it is open, and to the side until then. */
+  .program-examples__icon {
+    position: relative;
+    inline-size: var(--spacing-base);
+    aspect-ratio: 1;
+    background: var(--color-text-accent);
+    mask: url("/icon/caret-down-bold.svg") center / contain no-repeat;
+    rotate: -0.25turn;
+    transition: rotate var(--transition-duration-default) var(--timing-function-default);
+
+    .program-examples[open] & {
+      rotate: 0turn;
+    }
+  }
+
+  /* Placed against the header, not the card, so the closed card keeps its size. Larger than the
+     program on every side, whose corners would show behind the card's rounder ones. Above the
+     checked speed, which has a z-index of 1 (segmented-control.css). */
+  .program-examples__body {
+    --bleed: var(--spacing-times-0_25);
+
+    position: absolute;
+    z-index: 2;
+    inset-block-start: calc(100% + var(--spacing-times-0_5) - var(--bleed));
+    inset-inline: calc(var(--bleed) * -1);
+    -webkit-user-select: none;
+    user-select: none;
+    animation: growin-down var(--transition-duration-medium) var(--timing-function-default);
+  }
+
+  .program-examples__list {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: var(--spacing-times-0_5);
+    list-style: none;
+  }
+
+  /* The small block padding keeps the list about as high as the program, clear of the buttons. */
+  .program-examples__entry {
+    --outline-offset-focus-visible: -2px;
+
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-times-0_25);
+    inline-size: 100%;
+    padding: var(--spacing-times-0_25) var(--spacing-times-0_5);
+    border-radius: var(--border-radius-base);
+    color: var(--color-text-primary);
+    overflow-wrap: anywhere;
+    text-align: start;
+    cursor: pointer;
+    transition: background-color var(--transition-duration-default) var(--timing-function-default);
+
+    &:hover {
+      background: var(--color-background-chip);
+
+      .program-examples__title {
+        text-decoration-color: rgb(from currentcolor r g b / 0.25);
+      }
+    }
+  }
+
+  .program-examples__description {
+    font: var(--font-caption-normal);
+    color: var(--color-text-secondary);
+  }
+
+  @media (--forced-colors) {
+    .program-examples__icon {
+      background: CanvasText;
+    }
+  }
+}

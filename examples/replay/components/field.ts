@@ -18,6 +18,13 @@ export const ERROR_MARKUP = `<p class="error-message" id="${ERROR_ID}"></p>`;
 
 const noop = () => {};
 
+/** What the pointer is pressing, from its press to its release. */
+let pressed: Element | null = null;
+document.addEventListener("pointerdown", ({ target }) => (pressed = target as Element), { capture: true });
+for (const type of ["pointercancel", "pointerup"]) {
+  document.addEventListener(type, () => (pressed = null), { capture: true });
+}
+
 /** What every field shares. `value` is a `$binding` or a plain value. */
 interface FieldProps {
   label: string;
@@ -53,6 +60,10 @@ export abstract class FieldElement<Props extends FieldProps> extends ExampleElem
     this.#leaveForm = this.#form?.addField(this) ?? noop;
     this.#stopErrors = this.#form?.onErrorsChange(() => this.update()) ?? noop;
     super.connectedCallback();
+    if (!this.#form?.isChoosing) return;
+    this.#form.isChoosing = false;
+    // Later, because a customizable select takes the focus back while its picker closes
+    setTimeout(() => this.focusControl());
   }
 
   disconnectedCallback() {
@@ -61,6 +72,8 @@ export abstract class FieldElement<Props extends FieldProps> extends ExampleElem
     this.#leaveForm = noop;
     this.#stopErrors();
     this.#stopErrors = noop;
+    // A field that was hidden by another one's value comes back without its old error
+    if (this.#registered) this.#form?.validation.clearFieldError(this.#registered);
     this.#register(null);
     this.#form = null;
   }
@@ -126,9 +139,47 @@ export abstract class FieldElement<Props extends FieldProps> extends ExampleElem
     this.#form?.validation.clearFieldError(field.name);
   }
 
+  /** As `setValue`, for a choice that can reveal another field, which then takes the focus. */
+  protected choose(value: unknown) {
+    const form = this.#form;
+    if (form) {
+      form.isChoosing = true;
+      // After the render, which is a microtask
+      setTimeout(() => {
+        form.isChoosing = false;
+      });
+    }
+    this.setValue(value);
+  }
+
   protected validate() {
     const field = this.field();
     if (field) this.#form?.validation.validateField(field.name, this.fieldValue(field), this.rules);
+  }
+
+  /**
+   * Check the field once the user leaves it. An error makes the form taller, so one that shows on
+   * the press of a click would move the button away before the release, and the click would be lost:
+   * wait for the release. The form's own buttons check every field, or reset them, so none then.
+   */
+  protected validateOnLeave() {
+    if (!pressed) {
+      this.validate();
+      return;
+    }
+    if (pressed.closest("ui-button") && this.#form?.contains(pressed)) return;
+    const released = new AbortController();
+    for (const type of ["pointercancel", "pointerup"]) {
+      document.addEventListener(
+        type,
+        () => {
+          released.abort();
+          // After the click, which follows the release
+          setTimeout(() => this.validate());
+        },
+        { signal: released.signal },
+      );
+    }
   }
 
   /** Draw the controls: their name, value, and whether they can be used. */

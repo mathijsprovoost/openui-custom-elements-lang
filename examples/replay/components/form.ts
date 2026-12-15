@@ -29,7 +29,13 @@ const isBefore = (a: Node, b: Node) => (a.compareDocumentPosition(b) & Node.DOCU
  */
 export class UiForm extends ExampleElement<z.infer<typeof FormSchema>> implements OpenUIFormElement {
   formName?: string;
-  readonly validation: FieldValidator;
+  /** A select's new value is being drawn: a field it reveals takes the focus, and sets this back. */
+  isChoosing = false;
+  readonly validation: FieldValidator = createFieldValidator({
+    get: () => this.#errors,
+    update: (next) => this.#setErrors(typeof next === "function" ? next(this.#errors) : next),
+  });
+  #errors: FieldErrors = {};
   #errorListeners = new Set<() => void>();
   #errorSummary = this.query<HTMLElement>(".error-summary");
   #fields = new Set<FormField>();
@@ -43,16 +49,6 @@ export class UiForm extends ExampleElement<z.infer<typeof FormSchema>> implement
         <div class="form__buttons"><slot class="reveal-items" name="buttons"></slot></div>
       </form>
     `);
-    let errors: FieldErrors = {};
-    this.validation = createFieldValidator({
-      get: () => errors,
-      update: (next) => {
-        const updated = typeof next === "function" ? next(errors) : next;
-        if (updated === errors) return;
-        errors = updated;
-        for (const listener of [...this.#errorListeners]) listener();
-      },
-    });
     this.#form.addEventListener("submit", (event) => event.preventDefault());
   }
 
@@ -83,6 +79,18 @@ export class UiForm extends ExampleElement<z.infer<typeof FormSchema>> implement
     if (invalidFields.length > 0) this.#showErrorSummary(invalidFields);
     else this.#errorSummary.replaceChildren();
     return isValid;
+  }
+
+  /** Forget the fields' errors, and clear the error summary: for a button that resets the values. */
+  clearErrors() {
+    this.#setErrors({});
+    this.#errorSummary.replaceChildren();
+  }
+
+  #setErrors(errors: FieldErrors) {
+    if (errors === this.#errors) return;
+    this.#errors = errors;
+    for (const listener of [...this.#errorListeners]) listener();
   }
 
   #showErrorSummary(fields: FormField[]) {

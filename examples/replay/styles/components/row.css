@@ -1,22 +1,26 @@
 @layer component {
   /* Cards and stats share the row's width, and wrap once they would be narrower than 256px and
      144px, as in the Vue example. Buttons keep their own width. The basis is set here rather than
-     on the card's host, where it would give a card in a Stack's column a 256px height. */
+     on the card's host, where it would give a card in a Stack's column a 256px height. A
+     placeholder takes the same share as the card or stat it stands in for (row.ts). */
   .row {
     display: flex;
     flex-wrap: wrap;
     gap: var(--spacing-times-0_75);
 
     ::slotted(ui-card),
-    ::slotted(ui-stat) {
+    ::slotted(ui-stat),
+    .row__placeholder {
       flex-grow: 1;
     }
 
-    ::slotted(ui-card) {
+    ::slotted(ui-card),
+    .row__placeholder--card {
       flex-basis: 256px;
     }
 
-    ::slotted(ui-stat) {
+    ::slotted(ui-stat),
+    .row__placeholder--stat {
       flex-basis: 144px;
     }
   }

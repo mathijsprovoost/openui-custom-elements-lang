@@ -8,7 +8,8 @@ import "openui-custom-elements-lang/define";
 import { afterEach, describe, expect, it } from "vitest";
 import "../examples/replay/components/index.js";
 import { library } from "../examples/replay/library.js";
-import { findAnswer, programOf, RECORDINGS } from "../examples/replay/recordings.js";
+import { findAnswer, isBackToForm, programOf, RECORDINGS, REQUESTS_BACK_TO_FORM } from "../examples/replay/recordings.js";
+import { SAMPLES } from "../examples/replay/samples.js";
 
 const FOLLOW_UPS = RECORDINGS.filter((recording) => recording.follows !== undefined);
 
@@ -17,6 +18,28 @@ const draw = () => {
   renderer.library = library;
   document.body.append(renderer);
   return renderer;
+};
+
+/** A value that passes the rules a field of this type has in the recordings. */
+const validValue = (type: string): string => {
+  if (type === "email") return "ada@example.com";
+  return type === "number" ? "10" : "Ada";
+};
+
+/** Fill in the text fields and selects, so a form's primary button sends its request. */
+const fillIn = (renderer: HTMLElement) => {
+  for (const field of renderer.querySelectorAll("ui-input")) {
+    const input = field.shadowRoot?.querySelector("input");
+    if (!input) continue;
+    input.value = validValue(input.type);
+    input.dispatchEvent(new Event("input"));
+  }
+  for (const field of renderer.querySelectorAll("ui-select")) {
+    const select = field.shadowRoot?.querySelector("select");
+    if (!select) continue;
+    select.value = [...select.options].at(-1)?.value ?? "";
+    select.dispatchEvent(new Event("change"));
+  }
 };
 
 afterEach(() => {
@@ -71,15 +94,32 @@ describe.each(RECORDINGS)("$id", (recording) => {
 // Recording the other reply again can change what its buttons send
 it.each(FOLLOW_UPS)("$id answers a button of $follows", async (followUp) => {
   const source = RECORDINGS.find(({ id }) => id === followUp.follows);
+  const sample = SAMPLES.find(({ request }) => request === followUp.follows);
   const renderer = draw();
   const requests: string[] = [];
   renderer.addEventListener("openui-action", (event) => {
     requests.push((event as CustomEvent<ActionEvent>).detail.humanFriendlyMessage);
   });
-  renderer.response = source ? programOf(source) : "";
+  renderer.response = source ? programOf(source) : (sample?.program ?? "");
+  await renderer.settled();
+  fillIn(renderer);
   await renderer.settled();
 
   for (const button of renderer.querySelectorAll("ui-button")) button.shadowRoot?.querySelector("button")?.click();
   await expect.poll(() => requests).toContain(followUp.prompt);
   expect(findAnswer(followUp.follows, followUp.prompt)?.id).toBe(followUp.id);
+});
+
+const BACK_TO_FORM = Object.entries(REQUESTS_BACK_TO_FORM).flatMap(([id, requests]) =>
+  requests.map((request) => ({ id, request })),
+);
+
+it.each(BACK_TO_FORM)('a button in the conversation of $id sends "$request"', ({ id, request }) => {
+  const source = RECORDINGS.find((recording) => recording.id === id);
+  expect(source && programOf(source)).toContain("Form(");
+  const senders = RECORDINGS.filter(
+    (recording) => recording.follows === id && programOf(recording).includes(`@ToAssistant(${JSON.stringify(request)})`),
+  );
+  expect(senders).not.toEqual([]);
+  for (const sender of senders) expect(isBackToForm(sender.id, request)).toBe(true);
 });

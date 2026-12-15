@@ -102,6 +102,26 @@
     min-block-size: calc(100dvh - var(--spacing-base) * 2);
   }
 
+  /* Up by about the space above the capitals in the first line, as a card's header is, so the steps
+     look as far from the top of the card as from its side. */
+  .replay__steps {
+    margin-block: calc(var(--spacing-times-0_25) * -1);
+  }
+
+  /* The icon of a button without a recorded answer (button.css), in the explanation's text. */
+  .replay__unanswered-icon {
+    display: inline-block;
+    inline-size: 18px; /* larger than on a button, to stand out in the text */
+    aspect-ratio: 1;
+    background: var(--color-text-disabled);
+    mask: url("/icon/chat-slash-bold.svg") center / contain no-repeat;
+    vertical-align: -0.28em; /* centers it on the lowercase letters */
+
+    @media (--forced-colors) {
+      background: CanvasText;
+    }
+  }
+
   .replay__note {
     color: var(--color-text-secondary);
   }

@@ -23,7 +23,7 @@ export const createOption = (text: string, value: string): HTMLOptionElement => 
  * `appearance: base-select` a picker of its own, whose button shows the chosen option through
  * `<selectedcontent>`. The placeholder is the first option: picking it clears an optional field, and
  * it is disabled in a required one. Picking an option stores and checks it at once, as the Vue
- * example's select does.
+ * example's select does. A field that the choice reveals takes the focus.
  */
 export class UiSelect extends ControlFieldElement<z.infer<typeof SelectSchema>, HTMLSelectElement> {
   protected readonly componentType = "select";
@@ -40,7 +40,7 @@ export class UiSelect extends ControlFieldElement<z.infer<typeof SelectSchema>, 
       </div>
     `);
     this.control.addEventListener("change", () => {
-      this.setValue(this.control.value);
+      this.choose(this.control.value);
       this.validate();
     });
   }

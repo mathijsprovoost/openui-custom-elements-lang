@@ -24,12 +24,21 @@ import { createServer } from "vite";
 
 const MODEL = "claude-sonnet-5-5";
 
+/** For a reply to a form: see `note` below. */
+const NOTE_FORM =
+  "The user sent this with the form's button, and every field passed its rules. The values they filled in are not shown here: do not guess them, and do not ask for them again.";
+
 /**
  * The replies to record. The requests describe a need and leave the components to the model. They
  * bring their own made-up numbers and company, so the model has no reason to refuse or to guess.
  *
  * A reply that `follows` another answers one of its buttons: its prompt is the text that button
  * sends, word for word, and the model gets the other request and reply as the conversation so far.
+ * A reply to a button of a sample (samples.ts) follows the sample's request.
+ *
+ * A `note` tells the model what that conversation can't show: a visitor fills in the form with their
+ * own values, so a recorded answer must fit any of them, and an app would look up the data a question
+ * needs. That data is made up, and adds up to what the earlier reply shows.
  */
 const REPLIES = {
   dashboard: {
@@ -56,6 +65,56 @@ const REPLIES = {
     prompt: "Suggest a storage cleanup plan for Northwind Notes",
     title: "Dashboard: storage cleanup plan",
   },
+  "demo-submit": {
+    follows: "I want to book a demo",
+    note: NOTE_FORM,
+    prompt: "Book a demo with these details",
+    title: "Demo: request it",
+  },
+  "form-plans": {
+    follows: "form",
+    prompt: "Compare Northwind Notes plans in a table",
+    title: "Form: compare plans",
+  },
+  "form-pricing": {
+    follows: "form",
+    prompt: "How is Northwind Notes pricing calculated for a team?",
+    title: "Form: explain pricing",
+  },
+  "form-submit": {
+    follows: "form",
+    note: NOTE_FORM,
+    prompt: "Set up the Northwind Notes paid plan for Fernhill Studio with these details",
+    title: "Form: submit the setup request",
+  },
+  "graphql-avoid": {
+    follows: "What is the difference between REST and GraphQL?",
+    prompt: "When should I avoid GraphQL?",
+    title: "GraphQL: when to avoid it",
+  },
+  "graphql-query": {
+    follows: "What is the difference between REST and GraphQL?",
+    prompt: "Show me an example GraphQL query",
+    title: "GraphQL: an example query",
+  },
+  "newsletter-save": {
+    follows: "Set up my newsletter",
+    note: `${NOTE_FORM} Do not mention that they are missing.`,
+    prompt: "Save my newsletter settings",
+    title: "Newsletter: save the settings",
+  },
+  "sales-last-year": {
+    follows: "How did sales do last month?",
+    note: "The app's data for this request. Same month last year: revenue $41.9k, 1,150 orders, 31 refunds. Weekly revenue that month: W1 $9.2k, W2 $9.9k, W3 $10.6k, W4 $12.2k.",
+    prompt: "Compare last month's sales with the same month last year",
+    title: "Sales: compare with last year",
+  },
+  "sales-regions": {
+    follows: "How did sales do last month?",
+    note: "The app's data for this request. Last month per region: North America $21.7k revenue, 540 orders, 9 refunds. Europe $16.4k, 462 orders, 8 refunds. Asia Pacific $10.1k, 282 orders, 6 refunds.",
+    prompt: "Break down last month's sales by region",
+    title: "Sales: break down by region",
+  },
 };
 
 const ROOT = path.resolve(import.meta.dirname, "..");
@@ -77,7 +136,8 @@ const loadExample = async () => {
   try {
     const { library } = await server.ssrLoadModule("/library.ts");
     const { promptOptions } = await server.ssrLoadModule("/definitions.ts");
-    return { library, systemPrompt: library.prompt(promptOptions) };
+    const { SAMPLES } = await server.ssrLoadModule("/samples.ts");
+    return { library, samples: SAMPLES, systemPrompt: library.prompt(promptOptions) };
   } finally {
     await server.close();
   }
@@ -184,7 +244,8 @@ const problemsOf = ({ chunks, exitCode, result }, library, personalWords) => {
   }
   if (result && result.stop_reason !== "end_turn") problems.push(`the reply stopped early: ${result.stop_reason}`);
   if (!/^\s*root\s*=/.test(text)) problems.push("the reply does not start with root = …");
-  if (text.includes("```")) problems.push("the reply has a code fence");
+  // Around the program: one inside a string, for a code block, follows its opening quote or a \n
+  if (/^\s*```/m.test(text)) problems.push("the reply has a code fence");
 
   const { meta, root } = createParser(library.toJSONSchema()).parse(text);
   if (!root) problems.push("the program has no root");
@@ -199,16 +260,23 @@ const problemsOf = ({ chunks, exitCode, result }, library, personalWords) => {
   return problems;
 };
 
-/** The request to send: a follow-up's comes with the recorded conversation before it. */
-const withConversation = ({ follows, prompt }) => {
+/** The request and program that a follow-up continues: a sample's, or a recording's. */
+const readEarlier = (follows, samples) => {
+  const sample = samples.find(({ request }) => request === follows);
+  if (sample) return { program: sample.program, prompt: sample.request };
+  const { chunks, prompt } = JSON.parse(readFileSync(path.join(DIR_RECORDINGS, `${follows}.json`), "utf8"));
+  return { program: chunks.map((chunk) => chunk.text).join(""), prompt };
+};
+
+/** The request to send: a follow-up's comes with the conversation before it. */
+const withConversation = ({ follows, note, prompt }, samples) => {
   if (!follows) return prompt;
-  const earlier = JSON.parse(readFileSync(path.join(DIR_RECORDINGS, `${follows}.json`), "utf8"));
-  const program = earlier.chunks.map((chunk) => chunk.text).join("");
+  const { program, prompt: earlierPrompt } = readEarlier(follows, samples);
   if (!program.includes(JSON.stringify(prompt))) throw new Error(`No button of "${follows}" sends: ${prompt}`);
   return `This is the conversation so far.
 
 <user>
-${earlier.prompt}
+${earlierPrompt}
 </user>
 
 <assistant>
@@ -217,7 +285,7 @@ ${program.trim()}
 
 Reply to the user's next message:
 
-${prompt}`;
+${prompt}${note ? `\n\n(${note})` : ""}`;
 };
 
 /** One chunk per line, so a recording can be read and compared. */
@@ -235,9 +303,9 @@ const main = async () => {
     return 1;
   }
   const { follows, prompt, title } = REPLIES[id];
-  const request = withConversation(REPLIES[id]);
+  const { library, samples, systemPrompt } = await loadExample();
+  const request = withConversation(REPLIES[id], samples);
   const personalWords = readPersonalWords();
-  const { library, systemPrompt } = await loadExample();
   console.log(`Recording "${title}" with ${MODEL}…`);
   const reply = await ask(request, systemPrompt);
   const problems = problemsOf(reply, library, personalWords);

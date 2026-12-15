@@ -29,8 +29,9 @@
       color var(--transition-duration-default) var(--timing-function-default);
 
     /* Gradient stroke via mask, not border-image: border-image ignores
-       border-radius and would render square corners on this rounded button. */
-    &::after {
+       border-radius and would render square corners on this rounded button. On ::before, because
+       ::after is the icon of an unanswered button. */
+    &::before {
       content: "";
       position: absolute;
       inset: 0;
@@ -48,7 +49,7 @@
     &[disabled] {
       text-shadow: none;
 
-      &::after {
+      &::before {
         background: var(--gradient-disabled-button-stroke) border-box;
       }
 
@@ -79,7 +80,7 @@
   .button--outline {
     color: var(--color-text-accent);
 
-    &:hover {
+    &:hover:not([disabled]) {
       border-color: var(--color-text-primary);
       color: var(--color-text-primary);
     }
@@ -104,9 +105,9 @@
     }
   }
 
-  /* The replay page marks a button whose question has no recorded answer (main.ts). Not a primary
-     one, whose ::after is its stroke: it submits a form, which the page does show. */
-  :host([data-unanswered]) .button:not(.button--primary)::after {
+  /* The replay page marks a button whose question has no recorded answer (main.ts). Not one
+     that submits a form: the page does show that. */
+  :host([data-unanswered]) .button::after {
     content: "";
     content: "" / "(no recorded answer)";
     flex-shrink: 0;
@@ -117,17 +118,22 @@
     mask: url("/icon/chat-slash-bold.svg") center / contain no-repeat;
   }
 
-  /* The disabled color is too faint on the orange fill. */
+  /* The disabled color is too faint on the orange fills. The primary one is so bright that the icon
+     needs the label's full color. */
+  :host([data-unanswered]) .button--primary:not([disabled])::after {
+    background: currentcolor;
+  }
+
   :host([data-unanswered]) .button--secondary:not([disabled])::after {
     background: rgb(from currentcolor r g b / 0.7);
   }
 
   @media (--forced-colors) {
-    :host([data-unanswered]) .button:not(.button--primary)::after {
+    :host([data-unanswered]) .button::after {
       background: ButtonText;
     }
 
-    :host([data-unanswered]) .button[disabled]:not(.button--primary)::after {
+    :host([data-unanswered]) .button[disabled]::after {
       background: GrayText;
     }
   }
