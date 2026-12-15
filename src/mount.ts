@@ -25,6 +25,7 @@ import { rendersSame, type RenderFailure } from "@openuidev/lang-core/runtime";
 import type { OpenUIHandle } from "./context.js";
 import type { Library } from "./library.js";
 import { slotPropsOf } from "./slots.js";
+import { reapplyProperties } from "./upgrade.js";
 
 const DEFAULT_SLOT_PROP = "children";
 const PROPERTY_OPENUI = "openui";
@@ -52,6 +53,11 @@ export interface MountContext {
   readonly failures: Set<object>;
   readonly handle: OpenUIHandle;
   readonly library: Library;
+  /**
+   * The nodes this renderer created. Only these are moved or removed: an element's own children
+   * stay, and so do those of another renderer that draws into the same container.
+   */
+  readonly managed: WeakSet<Node>;
   /** The runtime's render-error channel: set or clear (null) one owner's failure. */
   readonly setRenderError: (owner: object, failure: RenderFailure | null) => void;
 }
@@ -66,6 +72,8 @@ interface RenderedElement {
   failed: { epoch: number; node: ElementNode } | null;
   /** The epoch the element was last visited in. */
   epoch: number;
+  /** Removed from the drawing: an error it causes from now on is nobody's to report. */
+  isRemoved: boolean;
 }
 
 /** A position whose element threw while it was created: it draws nothing until a retry succeeds. */
@@ -82,9 +90,6 @@ interface RenderedText {
 
 /** What one position renders: an element, text, a failure, or nothing (null, or a component not in the library). */
 export type Rendered = RenderedElement | RenderedText | RenderedFailure | null;
-
-/** Nodes the renderer created. Only these are moved or removed: an element's own children stay. */
-const managed = new WeakSet<Node>();
 
 /** The component name of each element the renderer drew, for the errors it reports. */
 const componentNames = new WeakMap<Element, string>();
@@ -109,21 +114,7 @@ const slotItems = (value: unknown): unknown[] => {
   return Array.isArray(value) ? value.flat(Infinity) : [value];
 };
 
-/**
- * Re-assign the renderer's properties after the element's definition upgrades it. Set before the
- * upgrade, they are the element's own properties and hide the class's accessors.
- */
-const reapplyProperties = (host: OpenUIElement) => {
-  const properties = host as unknown as Record<string, unknown>;
-  for (const key of RENDERER_PROPERTIES) {
-    if (!Object.hasOwn(host, key)) continue;
-    const value = properties[key];
-    delete properties[key];
-    properties[key] = value;
-  }
-};
-
-/** Clear the errors reported for what a position rendered, its slotted content included. */
+/** Clear the errors reported for what a removed position rendered, its slotted content included. */
 const clearErrors = (item: Rendered, context: MountContext) => {
   if (isRenderedFailure(item)) {
     context.failures.delete(item);
@@ -131,6 +122,7 @@ const clearErrors = (item: Rendered, context: MountContext) => {
     return;
   }
   if (!isRenderedElement(item)) return;
+  item.isRemoved = true;
   if (item.failed) context.failures.delete(item);
   context.setRenderError(item, null);
   context.setRenderError(item.host, null);
@@ -147,7 +139,7 @@ export const removeItem = (item: Rendered, context: MountContext) => {
  * Put the items' nodes into `parent` in order, after any children the renderer did not create.
  * Nodes already in place are not moved, so an element keeps its focus and is not reconnected.
  */
-export const placeChildren = (parent: Node, items: Rendered[]) => {
+export const placeChildren = (parent: Node, items: Rendered[], { managed }: MountContext) => {
   const nextManaged = (node: Node | null): Node | null => {
     let current = node;
     while (current && !managed.has(current)) current = current.nextSibling;
@@ -175,7 +167,7 @@ const createText = (text: string, slot: string | undefined, context: MountContex
     span.textContent = text;
     dom = span;
   }
-  managed.add(dom);
+  context.managed.add(dom);
   return { dom, text };
 };
 
@@ -206,7 +198,20 @@ const renderSlots = (rendered: RenderedElement, context: MountContext) => {
     for (const stale of items) removeItem(stale, context);
     rendered.slots.delete(prop);
   }
-  placeChildren(rendered.host, [...rendered.slots.values()].flat());
+  placeChildren(rendered.host, [...rendered.slots.values()].flat(), context);
+};
+
+/** Give an element its properties again once its tag is defined, inside its error boundary. */
+const upgradeWhenDefined = async (tag: string, rendered: RenderedElement, context: MountContext) => {
+  await customElements.whenDefined(tag);
+  try {
+    reapplyProperties(rendered.host, RENDERER_PROPERTIES);
+  } catch (error) {
+    if (rendered.isRemoved) return;
+    rendered.failed = { epoch: context.epoch, node: rendered.node };
+    context.failures.add(rendered);
+    context.setRenderError(rendered, { component: rendered.node.typeName, error });
+  }
 };
 
 const createElement = (
@@ -218,19 +223,20 @@ const createElement = (
   if (!tag) return null;
   let rendered: RenderedElement | null = null;
   try {
-    const host = context.document.createElement(tag) as OpenUIElement;
-    managed.add(host);
+    // With `new`, because `createElement` reports a constructor's error to the window instead of
+    // throwing it, and returns an HTMLUnknownElement
+    const definition = customElements.get(tag);
+    const host: OpenUIElement = definition ? new definition() : context.document.createElement(tag);
+    context.managed.add(host);
     componentNames.set(host, node.typeName);
     if (slot !== undefined) host.slot = slot;
-    rendered = { epoch: context.epoch, failed: null, host, node, slots: new Map() };
+    rendered = { epoch: context.epoch, failed: null, host, isRemoved: false, node, slots: new Map() };
     host.openui = context.handle;
     host.statementId = node.statementId;
     // Children first, so an element that reads its slotted content when it gets props finds it
     renderSlots(rendered, context);
     host.props = node.props;
-    if (!customElements.get(tag)) {
-      void customElements.whenDefined(tag).then(() => reapplyProperties(host));
-    }
+    if (!definition) void upgradeWhenDefined(tag, rendered, context);
     return rendered;
   } catch (error) {
     removeItem(rendered, context);

@@ -18,6 +18,9 @@ import { createHandle, type OpenUIHandle } from "./context.js";
 import type { Library } from "./library.js";
 import { componentNameOf, placeChildren, removeItem, renderItem, type MountContext, type Rendered } from "./mount.js";
 
+/** What a listener's error names as its component: the runtime can't tell which element subscribed. */
+const LISTENER_COMPONENT = "(openui.subscribe listener)";
+
 /** What a message renders. */
 export interface RendererInputs {
   /** Fixed for a runtime's life: another library starts a new runtime and draws afresh. */
@@ -75,6 +78,7 @@ export const createRenderer = (
   const setRenderError: MountContext["setRenderError"] = (owner, failure) => runtime?.setRenderError(owner, failure);
   const control = createHandle(
     () => out,
+    (listener, error) => setRenderError(listener, error === null ? null : { component: LISTENER_COMPONENT, error }),
     (element, error) => setRenderError(element, error === null ? null : { component: componentNameOf(element), error }),
   );
   const contextFor = (library: Library): MountContext => ({
@@ -83,6 +87,7 @@ export const createRenderer = (
     failures: new Set(),
     handle: control.handle,
     library,
+    managed: new WeakSet(),
     setRenderError,
   });
   let context = contextFor(current.library);
@@ -124,7 +129,7 @@ export const createRenderer = (
   const draw = () => {
     if (control.rendered()) context.epoch++;
     root = renderItem(root, out?.tree.root ?? null, undefined, context);
-    placeChildren(container, [root]);
+    placeChildren(container, [root], context);
   };
 
   const renderPass = () => {

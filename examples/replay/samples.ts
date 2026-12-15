@@ -7,6 +7,8 @@ import showcase from "./samples/showcase.openui?raw";
 
 export interface Sample {
   program: string;
+  /** What the user asked, when the program is a reply. */
+  request?: string;
   title: string;
 }
 
@@ -16,7 +18,8 @@ const USER_PREFIX = "User: ";
 /** A prompt example is the user's request, a blank line, then the program. */
 const fromPromptExample = (example: string): Sample => {
   const [request = "", ...program] = example.split(PARAGRAPH_BREAK);
-  return { program: program.join(PARAGRAPH_BREAK), title: request.replace(USER_PREFIX, "") };
+  const text = request.replace(USER_PREFIX, "");
+  return { program: program.join(PARAGRAPH_BREAK), request: text, title: text };
 };
 
 export const SAMPLES: Sample[] = [

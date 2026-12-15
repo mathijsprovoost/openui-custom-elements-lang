@@ -17,6 +17,7 @@ import type { RendererTree, RendererView, ToolProviderInput } from "@openuidev/l
 import type { OpenUIHandle } from "./context.js";
 import type { Library } from "./library.js";
 import { createRenderer, type Renderer, type RendererInputs } from "./renderer.js";
+import { reapplyProperties } from "./upgrade.js";
 
 const ATTRIBUTE_ARIA_BUSY = "aria-busy";
 const ATTRIBUTE_STREAMING = "streaming";
@@ -24,6 +25,9 @@ const EVENT_ACTION = "openui-action";
 const EVENT_ERROR = "openui-error";
 const EVENT_PARSE_RESULT = "openui-parse-result";
 const EVENT_STATE_UPDATE = "openui-state-update";
+
+/** The properties an app may have set before the element was defined. */
+const INPUT_PROPERTIES = ["initialState", "library", "response", "streaming", "toolProvider"] as const;
 
 export class OpenUIRendererElement extends HTMLElement {
   static observedAttributes = [ATTRIBUTE_STREAMING];
@@ -103,6 +107,7 @@ export class OpenUIRendererElement extends HTMLElement {
   }
 
   connectedCallback() {
+    reapplyProperties(this, INPUT_PROPERTIES);
     this.#start();
   }
 

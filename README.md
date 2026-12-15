@@ -250,7 +250,8 @@ Measured with the OpenUI Lang 1.0 conformance fixtures from the `@openuidev/lang
 ## Known limits
 
 - A component inside a plain object, such as `[{ label: "Tab", content: Card(…) }]`, isn't drawn. Use an item component instead.
-- The renderer catches errors from an element's constructor and its `props` setter. It can't catch errors thrown later, for example in `connectedCallback` or an async update. Report those with `openui.reportError`.
+- The renderer catches errors from an element's constructor, its `props` setter and its `openui.subscribe` listeners. It can't catch errors thrown elsewhere, for example in `connectedCallback` or an async update. Report those with `openui.reportError`.
+- If an element is defined only after it was drawn, an error in its constructor goes to the browser's console instead of `openui-error`.
 
 ## Development
 

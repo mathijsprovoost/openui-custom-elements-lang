@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { createLibrary, createRenderer, type Renderer } from "../src/index.js";
 import { Card, Late, library, propsAssignments, Stack, TestLate, Text } from "./elements.js";
 
@@ -196,6 +196,23 @@ describe("the handle", () => {
 });
 
 describe("lifecycle", () => {
+  it("shares a container with another renderer without moving its elements", async () => {
+    await render(PROGRAM);
+    const other = createRenderer(container, { library, response: PROGRAM });
+    await other.settled();
+    const before = [...container.childNodes];
+    const insertBefore = vi.spyOn(container, "insertBefore");
+
+    await update(PROGRAM.replace("Note", "Changed"), false);
+    other.update({ response: PROGRAM.replace("Note", "Changed too") });
+    await other.settled();
+    expect(insertBefore).not.toHaveBeenCalled();
+    expect([...container.childNodes]).toEqual(before);
+
+    other.destroy();
+    expect([...container.childNodes]).toEqual(before.slice(0, 1));
+  });
+
   it("re-applies its properties to an element whose tag is defined after it was drawn", async () => {
     await render('root = Stack([x])\nx = Late("later")\n');
     const late = container.querySelector("test-late") as HTMLElement & { props?: unknown };

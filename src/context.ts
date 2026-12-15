@@ -27,6 +27,7 @@ export interface OpenUIHandle {
   /**
    * Called after a render that changed streaming, query loading, the store or query results. Not
    * called for chunks that only change text, so state readers stay idle while a reply streams.
+   * An error the listener throws is reported, and the other listeners and elements go on.
    * Returns the unsubscribe function: call it in `disconnectedCallback`.
    */
   subscribe(listener: () => void): () => void;
@@ -42,13 +43,22 @@ export interface HandleControl {
   rendered(): boolean;
 }
 
-/** A handle over the renderer's latest output. `current` returns null before the first render. */
+/**
+ * A handle over the renderer's latest output. `current` returns null before the first render.
+ * `reportListenerError` gets what a subscriber threw, and null once it runs well or unsubscribes.
+ */
 export const createHandle = (
   current: () => { tree: RendererTree; view: RendererView } | null,
+  reportListenerError: (listener: () => void, error: unknown) => void,
   reportError: OpenUIHandle["reportError"],
 ): HandleControl => {
+  const failedListeners = new Set<() => void>();
   const listeners = new Set<() => void>();
   let lastKey: unknown[] = [];
+
+  const clearFailure = (listener: () => void) => {
+    if (failedListeners.delete(listener)) reportListenerError(listener, null);
+  };
 
   const view = (): RendererView => {
     const out = current();
@@ -78,6 +88,7 @@ export const createHandle = (
       listeners.add(listener);
       return () => {
         listeners.delete(listener);
+        clearFailure(listener);
       };
     },
   };
@@ -94,7 +105,15 @@ export const createHandle = (
     ];
     if (key.length === lastKey.length && key.every((part, i) => Object.is(part, lastKey[i]))) return false;
     lastKey = key;
-    for (const listener of [...listeners]) listener();
+    for (const listener of [...listeners]) {
+      try {
+        listener();
+        clearFailure(listener);
+      } catch (error) {
+        failedListeners.add(listener);
+        reportListenerError(listener, error);
+      }
+    }
     return true;
   };
 

@@ -34,6 +34,7 @@
   "files": [
     "dist"
   ],
+  "homepage": "https://github.com/mathijsprovoost/openui-custom-elements-lang#readme",
   "keywords": [
     "custom-elements",
     "generative-ui",
@@ -48,6 +49,10 @@
   "name": "openui-custom-elements-lang",
   "peerDependencies": {
     "zod": "^3.25.0 || ^4.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mathijsprovoost/openui-custom-elements-lang.git"
   },
   "scripts": {
     "build": "tsup src/index.ts src/define.ts --format esm --dts --clean",
@@ -65,5 +70,5 @@
     "./src/define.ts"
   ],
   "type": "module",
-  "version": "0.0.0"
+  "version": "0.1.0"
 }

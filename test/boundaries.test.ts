@@ -1,5 +1,5 @@
 import type { OpenUIError } from "@openuidev/lang-core";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod/v4";
 import { createLibrary, createRenderer, defineComponent, type OpenUIHandle, type Renderer } from "../src/index.js";
 import { Stack, Text } from "./elements.js";
@@ -45,7 +45,42 @@ const Broken = defineComponent({
   component: "test-broken",
 });
 
-const library = createLibrary({ components: [Stack, Text, Fragile, Broken], root: "Stack" });
+/** Throws in its `openui.subscribe` listener once streaming ends. */
+class TestListener extends HTMLElement {
+  openui?: OpenUIHandle;
+  #unsubscribe = () => {};
+
+  connectedCallback() {
+    this.#unsubscribe = this.openui!.subscribe(() => {
+      if (!this.openui!.isStreaming) throw new Error("listener: boom");
+    });
+  }
+
+  disconnectedCallback() {
+    this.#unsubscribe();
+  }
+}
+
+customElements.define("test-listener", TestListener);
+
+const Listener = defineComponent({
+  name: "Listener",
+  props: z.object({ text: z.string() }),
+  description: "Listener",
+  component: "test-listener",
+});
+
+const FragileLate = defineComponent({
+  name: "FragileLate",
+  props: z.object({ text: z.string() }),
+  description: "Fragile, and defined by the test that needs it",
+  component: "test-fragile-late",
+});
+
+const library = createLibrary({
+  components: [Stack, Text, Fragile, FragileLate, Broken, Listener],
+  root: "Stack",
+});
 
 let renderer: Renderer | null = null;
 let container: HTMLElement;
@@ -101,6 +136,43 @@ describe("error boundaries", () => {
     expect(container.querySelector("test-broken")).toBeNull();
     expect(container.querySelector("test-text")?.textContent).toBe("sibling");
     expect(lastErrors().map((e) => e.component)).toContain("Broken");
+  });
+
+  it("catches a constructor's error as browsers raise it: createElement doesn't throw there", async () => {
+    const createElement = document.createElement.bind(document);
+    const spy = vi.spyOn(document, "createElement").mockImplementation((tag: string) => {
+      try {
+        return createElement(tag);
+      } catch {
+        return createElement("unknown");
+      }
+    });
+    await render('root = Stack([b, t])\nb = Broken("x")\nt = Text("sibling")\n');
+    spy.mockRestore();
+    expect(container.querySelector("unknown")).toBeNull();
+    expect(lastErrors().map((e) => e.component)).toContain("Broken");
+  });
+
+  it("draws on when a subscriber throws, reports it, and clears it with the element", async () => {
+    await render('root = Stack([l, t])\nl = Listener("x")\nt = Text("old")\n', true);
+    await update('root = Stack([l, t])\nl = Listener("x")\nt = Text("new")\n');
+    expect(container.querySelector("test-text")?.textContent).toBe("new");
+    expect(lastErrors().map((e) => e.message).join()).toContain("listener: boom");
+
+    await update('root = Stack([t])\nt = Text("new")\n');
+    expect(lastErrors()).toEqual([]);
+  });
+
+  it("reports an element that is defined late and throws on its props, and retries it", async () => {
+    await render('root = Stack([f])\nf = FragileLate("boom")\n');
+    expect(lastErrors()).toEqual([]);
+
+    customElements.define("test-fragile-late", class extends TestFragile {});
+    await expect.poll(() => lastErrors().map((e) => e.component)).toContain("FragileLate");
+
+    await update('root = Stack([f])\nf = FragileLate("fixed")\n');
+    expect(container.querySelector("test-fragile-late")?.textContent).toBe("fixed");
+    expect(lastErrors()).toEqual([]);
   });
 
   it("clears the error when the failed element's position is gone", async () => {

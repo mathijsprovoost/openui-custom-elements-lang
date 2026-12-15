@@ -34,6 +34,8 @@ const eventLog = element<HTMLOListElement>("#event-log");
 const output = element<HTMLElement>("#output");
 const playButton = element<HTMLButtonElement>("#play");
 const programTextarea = element<HTMLTextAreaElement>("#program");
+const requestOutput = element<HTMLElement>("#request");
+const requestText = element<HTMLElement>("#request-text");
 const restartButton = element<HTMLButtonElement>("#restart");
 const sourceSelect = element<HTMLSelectElement>("#source");
 const speedSelect = element<HTMLSelectElement>("#speed");
@@ -62,6 +64,12 @@ const player = createPlayer({
   },
 });
 
+/** Show what the user asked above the reply, or nothing for a program that answers no request. */
+const showRequest = (request = "") => {
+  requestText.textContent = request;
+  requestOutput.hidden = request === "";
+};
+
 /** A fresh renderer, empty log and state, and the current source loaded from its start. */
 const reset = () => {
   const fresh = document.createElement(RENDERER_TAG);
@@ -88,6 +96,7 @@ const selectSource = () => {
   programTextarea.value = recording
     ? recording.chunks.map((chunk) => chunk.text).join("")
     : (SAMPLES[index]?.program ?? "");
+  showRequest(recording ? recording.prompt : SAMPLES[index]?.request);
   reset();
 };
 
@@ -118,10 +127,11 @@ addOptions(
 
 sourceSelect.addEventListener("change", selectSource);
 
-// An edited program streams as typed: it is no longer the recording
+// An edited program streams as typed: it is no longer the recording, nor the reply to its request
 programTextarea.addEventListener("input", () => {
   isEdited = true;
   recordedChunks = null;
+  showRequest();
 });
 
 playButton.addEventListener("click", () => {
