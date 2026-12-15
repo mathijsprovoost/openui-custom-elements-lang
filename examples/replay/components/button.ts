@@ -28,23 +28,23 @@ export class UiButton extends ExampleElement<z.infer<typeof ButtonSchema>> {
   #button = this.query<HTMLButtonElement>("button");
 
   constructor() {
-    super('<button class="button" type="button"></button>');
+    super('<button type="button"></button>');
     this.#button.addEventListener("click", () => this.#run());
   }
 
   #run() {
     if (!this.openui || !this.isInteractive) return;
     const { action, label, variant } = this.props;
-    const validation = formOf(this)?.validation;
-    if (validation && (variant ?? DEFAULT_VARIANT) === "primary" && needsValidation(action)) {
-      if (!validation.validateForm()) return;
+    const form = formOf(this);
+    if (form && (variant ?? DEFAULT_VARIANT) === "primary" && needsValidation(action)) {
+      if (!form.validate()) return;
     }
     void this.openui.triggerAction(label ?? "", formNameOf(this), action as ActionPlan | undefined);
   }
 
   protected update() {
     const variant = this.props.variant && VARIANTS.includes(this.props.variant) ? this.props.variant : DEFAULT_VARIANT;
-    this.#button.className = `button button--${variant}`;
+    this.#button.className = `button button--${variant} focus-visible-donut`;
     this.#button.textContent = this.props.label ?? "";
     this.#button.disabled = !this.isInteractive;
   }

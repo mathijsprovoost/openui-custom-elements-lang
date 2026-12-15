@@ -66,25 +66,37 @@
             <textarea class="form-field__control replay__program" id="program" rows="12" spellcheck="false"></textarea>
           </div>
           <div class="replay__controls">
-            <button class="button button--primary" id="play" type="button">Play</button>
-            <button class="button button--outline" id="restart" type="button">Restart</button>
-            <div class="form-field replay__speed">
-              <label class="input-label" for="speed"><span class="input-label__text">Speed</span></label>
-              <div class="form-field__select">
-                <select class="form-field__control" id="speed">
-                  <button type="button"><selectedcontent class="text-ellipsis"></selectedcontent></button>
-                  <option value="0.5"><span class="text-ellipsis">0.5×</span></option>
-                  <option value="1" selected><span class="text-ellipsis">1×</span></option>
-                  <option value="2"><span class="text-ellipsis">2×</span></option>
-                  <option value="4"><span class="text-ellipsis">4×</span></option>
-                  <option value="instant"><span class="text-ellipsis">Instant</span></option>
-                </select>
+            <button class="button button--primary focus-visible-donut" id="play" type="button">Play</button>
+            <button class="button button--outline focus-visible-donut" id="restart" type="button">Restart</button>
+            <fieldset class="segmented-control" id="speed">
+              <legend class="segmented-control__legend">Speed:</legend>
+              <div class="segmented-control__items">
+                <label class="segmented-control__item">
+                  <input class="segmented-control__input focus-visible-donut increase-hit-area" type="radio" name="speed" value="0.5">
+                  <span class="segmented-control__label">0.5×</span>
+                </label>
+                <label class="segmented-control__item">
+                  <input class="segmented-control__input focus-visible-donut increase-hit-area" type="radio" name="speed" value="1" checked>
+                  <span class="segmented-control__label">1×</span>
+                </label>
+                <label class="segmented-control__item">
+                  <input class="segmented-control__input focus-visible-donut increase-hit-area" type="radio" name="speed" value="2">
+                  <span class="segmented-control__label">2×</span>
+                </label>
+                <label class="segmented-control__item">
+                  <input class="segmented-control__input focus-visible-donut increase-hit-area" type="radio" name="speed" value="4">
+                  <span class="segmented-control__label">4×</span>
+                </label>
+                <label class="segmented-control__item">
+                  <input class="segmented-control__input focus-visible-donut increase-hit-area" type="radio" name="speed" value="instant">
+                  <span class="segmented-control__label">Instant</span>
+                </label>
               </div>
-            </div>
+            </fieldset>
           </div>
         </section>
 
-        <section class="replay__events" aria-labelledby="events-title">
+        <section class="replay__events" id="events" aria-labelledby="events-title">
           <h2 class="replay__heading" id="events-title">Events</h2>
           <ol class="replay__log" id="event-log"></ol>
           <h3 class="replay__subheading">State</h3>

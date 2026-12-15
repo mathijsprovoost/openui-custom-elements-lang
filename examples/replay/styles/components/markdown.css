@@ -2,9 +2,14 @@
   /* What markdown adds to the foundation's rich text (TextContent): code blocks and quotations,
      which rich-text.css doesn't style. Inline code is styled in base/code.css. Stored HTML, so its
      elements carry no classes. */
+  /* The browser's own margins. `:where()` keeps this below the space rich-text.css puts between
+     elements, which a `.rich-text pre` would outrank. */
+  :where(.rich-text) :is(blockquote, pre) {
+    margin: 0;
+  }
+
   .rich-text {
     pre {
-      margin: 0;
       padding: var(--spacing-times-0_75);
       background: var(--color-background-chip);
       border-radius: var(--border-radius-base);
@@ -12,7 +17,6 @@
     }
 
     blockquote {
-      margin: 0;
       padding-inline-start: var(--spacing-times-0_75);
       border-inline-start: var(--stroke-width-times-2) solid var(--color-border-divider);
       color: var(--color-text-secondary);

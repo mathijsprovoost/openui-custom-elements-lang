@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+  <defs>
+    <linearGradient id="checkbox-checked-default-stroke" x1="0.5" y1="0" x2="0.5" y2="1">
+      <stop offset="0" stop-color="#ffa94b"/>
+      <stop offset="1" stop-color="#924a00"/>
+    </linearGradient>
+  </defs>
+  <rect width="24" height="24" rx="8" fill="#cd7100"/>
+  <rect x="0.5" y="0.5" width="23" height="23" rx="7.5" fill="none" stroke="url(#checkbox-checked-default-stroke)"/>
+  <path transform="translate(4 4)" fill="#fff" d="M14.531,5.031L6.531,13.031C6.39,13.172,6.199,13.251,5.999,13.251C5.8,13.251,5.609,13.172,5.468,13.031L1.968,9.531C1.675,9.237,1.675,8.762,1.968,8.468C2.262,8.175,2.737,8.175,3.031,8.468L6,11.437L13.469,3.969C13.763,3.676,14.238,3.676,14.532,3.969C14.825,4.263,14.825,4.738,14.532,5.032Z"/>
+</svg>

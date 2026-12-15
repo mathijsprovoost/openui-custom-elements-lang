@@ -9,9 +9,14 @@
     block-size: 32px;
     border: 1px solid var(--color-border-control);
     border-radius: var(--border-radius-medium);
-    background: var(--color-background-chip);
+    background: var(--color-background-switch);
     color: inherit;
     cursor: pointer;
+    transition: border-color var(--transition-duration-default) var(--timing-function-default);
+
+    &:hover:not(:disabled) {
+      border-color: var(--color-border-button);
+    }
 
     &::before,
     &::after {
@@ -27,7 +32,7 @@
 
     &::before {
       border-color: transparent;
-      background: var(--color-background-knob);
+      background: var(--color-background-disabled);
     }
 
     &::after {
@@ -38,7 +43,7 @@
 
     &:checked {
       &::before {
-        background: var(--color-background-knob-checked);
+        background: var(--color-background-button);
         translate: 29px 0;
       }
 
@@ -50,6 +55,12 @@
 
     &:disabled {
       cursor: not-allowed;
+    }
+  }
+
+  @media (--pointer-fine) {
+    .toggle__input:checked:hover:not(:disabled)::before {
+      background: var(--color-background-control-hover);
     }
   }
 
@@ -74,8 +85,10 @@
         content: none;
       }
 
-      /* No border: Chrome draws Highlight lighter in a border than in a background. */
-      &:checked::before {
+      /* No border: Chrome draws Highlight lighter in a border than in a background. The longer
+         selector matches the one that sets the hover color. */
+      &:checked::before,
+      &:checked:hover:not(:disabled)::before {
         border-style: none;
         background: Highlight;
       }

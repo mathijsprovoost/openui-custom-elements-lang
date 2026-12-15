@@ -1,7 +1,7 @@
 @layer component {
   /* A minimum height instead of a fixed 40px, so a long label wraps onto more lines. OpenUI's three
      variants map as: primary is the design's primary button, outline its secondary (an outlined
-     button), and secondary a fill in the chip background, which the design has no button for. */
+     button), and secondary a soft orange fill, which the design has no button for. */
   .button {
     position: relative;
     display: inline-flex;
@@ -85,13 +85,22 @@
     }
   }
 
+  /* The normal text color, because orange text needs a fill too faint to stand out. The line is
+     what reaches 3:1 against the page and a card. */
   .button--secondary {
-    background: var(--color-background-chip);
-    border-color: transparent;
+    background: var(--color-background-button-secondary);
+    border-color: rgb(from var(--color-border-button) r g b / 0.7);
+    box-shadow: var(--shadow-button-secondary);
     color: var(--color-text-primary);
 
-    &:hover {
-      border-color: var(--color-border-divider);
+    &:hover:not([disabled]) {
+      background: var(--color-background-button-secondary-hover);
+      border-color: var(--color-border-button);
+    }
+
+    &[disabled] {
+      background: var(--color-background-chip);
+      box-shadow: none;
     }
   }
 
@@ -106,6 +115,11 @@
     margin-inline-start: var(--spacing-times-0_5);
     background: var(--color-text-disabled); /* quieter than the label, and still over 3:1 */
     mask: url("/icon/chat-slash-bold.svg") center / contain no-repeat;
+  }
+
+  /* The disabled color is too faint on the orange fill. */
+  :host([data-unanswered]) .button--secondary:not([disabled])::after {
+    background: rgb(from currentcolor r g b / 0.7);
   }
 
   @media (--forced-colors) {

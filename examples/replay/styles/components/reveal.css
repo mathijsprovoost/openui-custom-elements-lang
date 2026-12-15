@@ -1,0 +1,16 @@
+/* An item stays hidden until it is in view, then fades in and moves up. components/reveal.ts marks
+   it and sets the order. An animation plays once per element, and the renderer keeps its elements,
+   so nothing replays while an item grows. Filled backwards only, for the wait before its turn: a
+   forward fill would leave a stacking context on every item. */
+@layer component {
+  @media (--motion-no-preference) {
+    .reveal-items::slotted(:not([data-reveal="revealed"])) {
+      opacity: 0;
+    }
+
+    .reveal-items::slotted([data-reveal="revealed"]) {
+      animation: slidein-up-reveal 0.5s var(--timing-function-default) backwards;
+      animation-delay: calc(var(--reveal-order, 0) * var(--transition-delay-stagger));
+    }
+  }
+}

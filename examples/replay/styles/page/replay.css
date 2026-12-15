@@ -1,6 +1,8 @@
 @layer component {
   /* One column; from desktop, the response and its events beside what they render. */
   .replay {
+    --font-size-code-panel: 11px; /* the program, the events and the state: below the smallest token */
+
     display: grid;
     gap: var(--spacing-times-2);
     max-inline-size: var(--container-max-width);
@@ -61,21 +63,21 @@
   .replay__program {
     block-size: auto;
     font-family: var(--font-family-mono);
-    font-size: 11px; /* below the smallest token */
+    font-size: var(--font-size-code-panel);
     line-height: var(--line-height-relaxed);
   }
 
   .replay__controls {
     display: flex;
     flex-wrap: wrap;
-    align-items: flex-end;
+    align-items: center;
     gap: var(--spacing-times-0_5);
-  }
 
-  /* Its own width at the end of the row, not .form-field's full width, which it ties with. */
-  .replay__speed {
-    inline-size: auto;
-    margin-inline-start: auto;
+    /* Moves the speed to the end of the row. On the last button, not on the speed, which starts at
+       the left when it wraps onto a row of its own. */
+    .button:last-of-type {
+      margin-inline-end: auto;
+    }
   }
 
   /* What the reply's buttons asked, each with its answer. */
@@ -121,9 +123,21 @@
   .replay__log {
     display: flex;
     flex-direction: column;
-    gap: var(--spacing-times-0_25);
-    font: var(--font-caption-normal);
+    gap: var(--spacing-times-0_75);
+    font-family: var(--font-family-mono);
+    font-size: var(--font-size-code-panel);
+    line-height: var(--line-height-reduced);
+    color: var(--color-text-secondary);
     overflow-wrap: anywhere;
+  }
+
+  .replay__log-item {
+    padding-inline-start: var(--spacing-times-0_5);
+    border-inline-start: var(--stroke-width-times-2) solid var(--color-border-divider);
+  }
+
+  .replay__log-item--error {
+    color: var(--color-text-error);
   }
 
   .replay__state {
@@ -132,7 +146,7 @@
     background: var(--color-background-chip);
     border-radius: var(--border-radius-base);
     font-family: var(--font-family-mono);
-    font-size: var(--font-size-small);
+    font-size: var(--font-size-code-panel);
     overflow: auto hidden;
   }
 
@@ -156,6 +170,16 @@
     /* The source and the events stay in view while the output grows, and the events scroll once
        the two are taller than the window. A shorter window has no room for both. */
     @media (height >= 720px) {
+      /* The space at the end of the page belongs to the output: below the grid, it would push the
+         sticky column up once the page is scrolled to its end. */
+      .replay {
+        padding-block-end: var(--spacing-base);
+      }
+
+      .replay__output {
+        padding-block-end: calc(var(--block-padding-block-large) - var(--spacing-base));
+      }
+
       .replay__aside {
         position: sticky;
         inset-block-start: var(--spacing-base);

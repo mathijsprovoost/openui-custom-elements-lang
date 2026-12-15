@@ -3,20 +3,31 @@
     /* The side padding of every box (card, stat, callout, request), so their text lines up. */
     --box-padding-inline: var(--spacing-base);
     --font-family-mono: Hack, ui-monospace, monospace;
+
+    /* Between the fields of a form, and above the first one in a card: clearly more than the space
+       between the options of a group. */
+    --form-row-gap: var(--spacing-times-2);
   }
 
   /* The foundation has no success color: the example's own, for a success Callout and a rising
      Stat, at about the lightness of the warning text in each theme. A control's border and a
-     switch's knob are the example's own too: they reach 3:1 against what is behind them (WCAG 2.1
-     AA, 1.4.11), which the divider borders don't. */
+     switch's track are the example's own too, for 3:1 between a control's parts and what is behind
+     them (WCAG 2.1 AA, 1.4.11): the divider borders are too faint, and so is the switch's knob on
+     the dark theme's chip background. A checked control gets lighter on hover in the dark theme,
+     where the button's darker hover color falls below 3:1. The hover images hold the same color. */
   [data-theme="light"] {
     --callout-chroma: 0.03;
     --callout-lightness: 95%;
     --callout-tint: 100%;
-    --color-background-knob: var(--color-background-disabled);
-    --color-background-knob-checked: var(--color-background-button);
+    --color-background-button-secondary: oklch(70% 0.19 50deg / 0.23); /* brighter than the button: that one turns beige */
+    --color-background-button-secondary-hover: oklch(70% 0.19 50deg / 0.33);
+    --color-background-control-hover: var(--color-background-button-hover);
+    --color-background-switch: var(--color-background-chip);
     --color-border-control: oklch(28.81% 0.093 274.06deg / 0.55);
     --color-text-success: oklch(48% 0.12 155deg);
+    --image-checkbox-checked-hover: url("/icon/checkbox-checked-hover.svg");
+    --image-radio-dot-hover: url("/icon/radio-dot-hover.svg");
+    --shadow-button-secondary: inset 0 1px 6px oklch(65% 0.2 48deg / 0.35);
   }
 
   /* The foundation's dark surfaces and text have a hue that leans to cyan, which reads as green
@@ -27,12 +38,14 @@
     --callout-chroma: c; /* the variant's own, as is its lightness */
     --callout-lightness: l;
     --callout-tint: 16%; /* stronger: the navy card cancels out a weaker amber */
+    --color-background-button-secondary: rgb(from var(--color-border-button) r g b / 0.2);
+    --color-background-button-secondary-hover: rgb(from var(--color-border-button) r g b / 0.3);
     --color-background-card: oklch(27.15% 0.0131 274.06deg);
+    --color-background-control-hover: oklch(64% 0.1511 59.29deg);
     --color-background-input: oklch(24.98% 0.0213 274.06deg);
-    --color-background-knob: var(--color-text-secondary);
-    --color-background-knob-checked: var(--color-border-button);
     --color-background-page: oklch(18.91% 0.0163 274.06deg);
     --color-background-selection: oklch(92.65% 0.0159 274.06deg / 0.1);
+    --color-background-switch: var(--color-background-input);
     --color-border-control: oklch(79.04% 0.0593 284.96deg / 0.55);
     --color-border-divider: oklch(79.04% 0.0593 284.96deg / 0.26);
     --color-border-divider-subtle: oklch(79.04% 0.0593 284.96deg / 0.1);
@@ -40,6 +53,9 @@
     --color-text-primary: oklch(92.65% 0.0159 274.06deg);
     --color-text-primary-emphasis: oklch(97.2% 0.0078 274.06deg);
     --color-text-success: oklch(80% 0.15 155deg);
+    --image-checkbox-checked-hover: url("/icon/checkbox-checked-hover-dark.svg");
+    --image-radio-dot-hover: url("/icon/radio-dot-hover-dark.svg");
+    --shadow-button-secondary: inset 0 1px 6px rgb(0 0 0 / 0.35);
   }
 
   /* The foundation turns the error border into Mark, and the error text follows it. Mark is a

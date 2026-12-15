@@ -1,7 +1,7 @@
 import { parseStructuredRules, type ParsedRule, type StateField } from "@openuidev/lang-core";
 import { formNameOf, stateField } from "openui-custom-elements-lang";
 import { ExampleElement } from "./base.js";
-import { formOf, type UiForm } from "./form.js";
+import { focusInView, formOf, type FormField, type UiForm } from "./form.js";
 
 const ATTRIBUTE_ARIA_DESCRIBEDBY = "aria-describedby";
 const ATTRIBUTE_ARIA_INVALID = "aria-invalid";
@@ -33,13 +33,14 @@ interface FieldProps {
  * and has rules, it registers them with its form's validator, as vue-lang's fields do. The
  * template holds `LABEL_MARKUP` in an `.input-label` and `ERROR_MARKUP`.
  */
-export abstract class FieldElement<Props extends FieldProps> extends ExampleElement<Props> {
-  #error = this.query<HTMLElement>(".error-message");
+export abstract class FieldElement<Props extends FieldProps> extends ExampleElement<Props> implements FormField {
+  #errorMessage = this.query<HTMLElement>(".error-message");
   #form: UiForm | null = null;
   #label = this.query<HTMLElement>(".input-label__text");
   #marker = this.query<HTMLElement>(".input-label__marker");
   /** The name the field's rules are registered under, or null. */
   #registered: string | null = null;
+  #leaveForm = noop;
   #stopErrors = noop;
 
   /** Stored with a form field's value, so the app can tell fields apart. */
@@ -49,20 +50,48 @@ export abstract class FieldElement<Props extends FieldProps> extends ExampleElem
 
   connectedCallback() {
     this.#form = formOf(this);
+    this.#leaveForm = this.#form?.addField(this) ?? noop;
     this.#stopErrors = this.#form?.onErrorsChange(() => this.update()) ?? noop;
     super.connectedCallback();
   }
 
   disconnectedCallback() {
     super.disconnectedCallback();
+    this.#leaveForm();
+    this.#leaveForm = noop;
     this.#stopErrors();
     this.#stopErrors = noop;
     this.#register(null);
     this.#form = null;
   }
 
+  /** The message of the rule the field broke when it was last checked. */
+  get error(): string | undefined {
+    const field = this.field();
+    return field ? this.#form?.validation.getFieldError(field.name) : undefined;
+  }
+
+  get fieldLabel(): string {
+    return this.props.label || (this.props.name ?? "");
+  }
+
+  /**
+   * Move the focus to the field: in a group, to the checked option, or the first without one. The
+   * ring shows after a mouse click too, which a select, radio or checkbox wouldn't get by itself.
+   */
+  focusControl() {
+    const controls = this.controls();
+    focusInView(controls.find((control) => control instanceof HTMLInputElement && control.checked) ?? controls[0], this, {
+      focusVisible: true,
+    });
+  }
+
   protected get rules(): ParsedRule[] {
     return parseStructuredRules(this.props.rules);
+  }
+
+  protected get isRequired(): boolean {
+    return this.rules.some((rule) => rule.type === RULE_REQUIRED);
   }
 
   /** The controls that take `aria-invalid` when the field has an error. */
@@ -106,19 +135,17 @@ export abstract class FieldElement<Props extends FieldProps> extends ExampleElem
   protected abstract updateControls(field: StateField<unknown> | null): void;
 
   protected update() {
-    const { rules } = this;
     this.#label.textContent = this.props.label ?? "";
     // No marker while the rules may still stream in, so it doesn't change from optional to required
     const isRuleKnown = this.props.rules !== undefined || this.isInteractive;
-    const isRequired = rules.some((rule) => rule.type === RULE_REQUIRED);
-    const marker = isRequired ? MARKER_REQUIRED : MARKER_OPTIONAL;
+    const marker = this.isRequired ? MARKER_REQUIRED : MARKER_OPTIONAL;
     this.#marker.textContent = this.hasMarker && isRuleKnown ? marker : "";
     const field = this.field();
     this.updateControls(field);
     this.#applyDefault(field);
     this.#register(field);
-    const error = field ? this.#form?.validation.getFieldError(field.name) : undefined;
-    this.#error.textContent = error ?? "";
+    const { error } = this;
+    this.#errorMessage.textContent = error ?? "";
     for (const control of this.controls()) {
       if (error) control.setAttribute(ATTRIBUTE_ARIA_INVALID, "true");
       else control.removeAttribute(ATTRIBUTE_ARIA_INVALID);

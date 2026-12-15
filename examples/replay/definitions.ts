@@ -292,7 +292,7 @@ root = Stack([card])
 $name = ""
 card = Card("Hello", [field, greeting])
 field = Input("name", "Your name", "Ada", "text", {}, $name)
-greeting = TextContent("Hello, " + $name + "!")`,
+greeting = TextContent("Hello, " + ($name ? $name : "**stranger**") + "!")`,
     `User: How did sales do last month?
 
 root = Stack([kpis, trend, followUps])

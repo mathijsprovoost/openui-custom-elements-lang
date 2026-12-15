@@ -14,6 +14,7 @@
 @import "./portfolio/tokens.css";
 @import "./portfolio/utility/focus.css";
 @import "./portfolio/utility/interaction.css";
+@import "./portfolio/utility/text.css";
 
 /* Registers --rich-text-em for the whole document: TextContent's shadow roots read it, and
    @property is ignored in a shadow root's stylesheet. Its rules style nothing on this page. */

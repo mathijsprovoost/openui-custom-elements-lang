@@ -5,6 +5,7 @@
  */
 import type { OpenUIElement, OpenUIHandle } from "openui-custom-elements-lang";
 import shadowCss from "../styles/shadow.css?inline";
+import { revealItems } from "./reveal.js";
 
 const noop = () => {};
 
@@ -24,6 +25,7 @@ export abstract class ExampleElement<Props extends object> extends HTMLElement i
     this.root = this.attachShadow({ mode: "open" });
     this.root.adoptedStyleSheets = [sheet];
     this.root.innerHTML = template;
+    revealItems(this.root);
   }
 
   /** Partial while the statement streams in: any prop can still be missing. */

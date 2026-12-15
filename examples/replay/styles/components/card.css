@@ -68,6 +68,11 @@
 
   .card__content {
     gap: var(--spacing-base);
+
+    /* As far below the header as its fields are apart: the header's own margin is part of it. */
+    ::slotted(ui-form:first-child) {
+      margin-block-start: calc(var(--form-row-gap) - var(--spacing-base));
+    }
   }
 
   @media (--forced-colors) {

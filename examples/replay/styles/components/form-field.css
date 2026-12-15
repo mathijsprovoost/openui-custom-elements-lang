@@ -18,8 +18,6 @@
   }
 
   .form-field__control {
-    --outline-color-focus-visible: var(--color-text-accent);
-
     display: block;
     block-size: var(--input-field-height); /* not token-bound in the design */
     padding-inline: var(--spacing-times-0_75);
@@ -39,6 +37,11 @@
 
     &:hover:not(:disabled) {
       border-color: var(--color-border-button);
+    }
+
+    /* The default ring takes the text color, which is fainter in a select that shows its placeholder. */
+    &:focus-visible {
+      outline-color: var(--color-text-primary);
     }
 
     &[aria-invalid="true"]:not(:focus-visible) {
@@ -92,6 +95,32 @@
   .form-field__messages {
     > *:not(:empty) {
       padding-block-start: var(--spacing-times-0_75);
+    }
+  }
+
+  /* As wide as its content, from a minimum that fits most names and emails, so only a long value
+     makes a field grow. Elsewhere it keeps the full width. `:host` limits this to the fields in a
+     shadow root: the page's own controls fill their column. A select gets its width from its
+     wrapper, which the caret is placed against. Not a textarea, where long text needs the room. */
+  @supports (field-sizing: content) {
+    :host {
+      --form-field-min-inline-size: min(320px, 100%);
+    }
+
+    :host .form-field__control:where(input, select) {
+      field-sizing: content;
+    }
+
+    :host .form-field__control:where(input),
+    :host .form-field__select {
+      inline-size: fit-content;
+      min-inline-size: var(--form-field-min-inline-size);
+      max-inline-size: 100%;
+    }
+
+    /* Room for about five digits beside the browser's arrows. */
+    :host .form-field__control[type="number"] {
+      --form-field-min-inline-size: 96px;
     }
   }
 
@@ -169,7 +198,7 @@
           visibility: hidden;
         }
 
-        &:hover {
+        &:hover:not(:disabled) {
           background: var(--color-background-selection);
           transition-duration: var(--transition-duration-default);
         }
@@ -180,13 +209,15 @@
         }
       }
 
-      optgroup {
-        legend {
-          font: var(--font-caption-normal);
-          color: var(--color-text-secondary);
-          cursor: not-allowed;
-        }
+      /* What can't be picked: a group's title, and a required field's placeholder. */
+      optgroup legend,
+      option:disabled {
+        font: var(--font-caption-normal);
+        color: var(--color-text-secondary);
+        cursor: not-allowed;
+      }
 
+      optgroup {
         option {
           position: relative;
           padding-inline-start: var(--spacing-times-1_5);

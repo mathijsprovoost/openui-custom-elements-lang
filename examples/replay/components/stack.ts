@@ -9,7 +9,7 @@ export class UiStack extends ExampleElement<z.infer<typeof StackSchema>> {
   #stack = this.query<HTMLElement>(".stack");
 
   constructor() {
-    super('<div class="stack"><slot></slot></div>');
+    super('<div class="stack"><slot class="reveal-items"></slot></div>');
   }
 
   protected update() {

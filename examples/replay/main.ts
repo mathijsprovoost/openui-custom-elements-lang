@@ -10,6 +10,7 @@ import type { ActionEvent, OpenUIError, OpenUIRendererElement } from "openui-cus
 import "openui-custom-elements-lang/define";
 import type { UiButton } from "./components/button.js";
 import "./components/index.js";
+import { watchScrolling } from "./components/scrolling.js";
 import { createOption } from "./components/select.js";
 import { library } from "./library.js";
 import { createPlayer, simulateChunks, type Chunk } from "./player.js";
@@ -25,6 +26,7 @@ const NOTE_NO_ANSWER =
 const OPTION_PREFIX_RECORDING = "recording:";
 const OPTION_PREFIX_SAMPLE = "sample:";
 const RENDERER_TAG = "openui-renderer";
+const SPEED_DEFAULT = "1";
 const SPEED_INSTANT = "instant";
 
 /** The recordings to pick as a source: the others answer a button of one of these. */
@@ -40,6 +42,7 @@ const element = <T extends Element>(selector: string): T => {
 };
 
 const eventLog = element<HTMLOListElement>("#event-log");
+const events = element<HTMLElement>("#events");
 const followUps = element<HTMLElement>("#follow-ups");
 const output = element<HTMLElement>("#output");
 const playButton = element<HTMLButtonElement>("#play");
@@ -48,8 +51,12 @@ const requestOutput = element<HTMLElement>("#request");
 const requestText = element<HTMLElement>("#request-text");
 const restartButton = element<HTMLButtonElement>("#restart");
 const sourceSelect = element<HTMLSelectElement>("#source");
-const speedSelect = element<HTMLSelectElement>("#speed");
+const speedControl = element<HTMLFieldSetElement>("#speed");
+const speedRadios = [...speedControl.querySelectorAll<HTMLInputElement>("input")];
 const stateOutput = element<HTMLElement>("#state");
+
+watchScrolling(events, [eventLog, stateOutput]);
+const stateScrolling = watchScrolling(stateOutput, [], () => "State");
 
 /** The program was edited since it was loaded: the next Play loads it again. */
 let isEdited = false;
@@ -64,9 +71,10 @@ let sourceId: string | undefined;
 /** The source's program, which the textarea shows again after a follow-up's. */
 let sourceProgram = "";
 
-const log = (text: string) => {
+const log = (text: string, isError = false) => {
   const item = document.createElement("li");
   item.className = "replay__log-item";
+  item.classList.toggle("replay__log-item--error", isError);
   item.textContent = text;
   eventLog.append(item);
 };
@@ -127,8 +135,11 @@ const reset = () => {
   player.load(recordedChunks ?? simulateChunks(sourceProgram));
 };
 
+/** The value of the checked speed: a factor, or `SPEED_INSTANT`. */
+const selectedSpeed = () => speedRadios.find((radio) => radio.checked)?.value ?? SPEED_DEFAULT;
+
 const play = () => {
-  if (speedSelect.value === SPEED_INSTANT) player.finish();
+  if (selectedSpeed() === SPEED_INSTANT) player.finish();
   else player.play();
 };
 
@@ -239,12 +250,12 @@ restartButton.addEventListener("click", () => {
   play();
 });
 
-speedSelect.addEventListener("change", () => {
-  if (speedSelect.value === SPEED_INSTANT) {
+speedControl.addEventListener("change", () => {
+  if (selectedSpeed() === SPEED_INSTANT) {
     if (player.isPlaying) player.finish();
     return;
   }
-  player.setSpeed(Number(speedSelect.value));
+  player.setSpeed(Number(selectedSpeed()));
 });
 
 output.addEventListener("openui-action", (event) => {
@@ -255,14 +266,18 @@ output.addEventListener("openui-action", (event) => {
 
 output.addEventListener("openui-error", (event) => {
   const errors = (event as CustomEvent<OpenUIError[]>).detail;
-  for (const error of errors) log(`error${error.statementId ? ` in ${error.statementId}` : ""}: ${error.message}`);
+  for (const error of errors) {
+    log(`error${error.statementId ? ` in ${error.statementId}` : ""}: ${error.message}`, true);
+  }
   // Shown in the log: no need for the console too
   if (errors.length > 0) event.preventDefault();
 });
 
 output.addEventListener("openui-state-update", (event) => {
   stateOutput.textContent = JSON.stringify((event as CustomEvent<Record<string, unknown>>).detail, null, 2);
+  // A longer line doesn't resize the box
+  stateScrolling.check();
 });
 
-player.setSpeed(Number(speedSelect.value));
+player.setSpeed(Number(selectedSpeed()));
 selectSource();

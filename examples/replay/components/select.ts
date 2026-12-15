@@ -21,8 +21,9 @@ export const createOption = (text: string, value: string): HTMLOptionElement => 
 /**
  * A native select, with its caret drawn by `.form-field__select`, and in browsers with
  * `appearance: base-select` a picker of its own, whose button shows the chosen option through
- * `<selectedcontent>`. The placeholder is a first option that can't be picked again. Picking an
- * option stores and checks it at once, as the Vue example's select does.
+ * `<selectedcontent>`. The placeholder is the first option: picking it clears an optional field, and
+ * it is disabled in a required one. Picking an option stores and checks it at once, as the Vue
+ * example's select does.
  */
 export class UiSelect extends ControlFieldElement<z.infer<typeof SelectSchema>, HTMLSelectElement> {
   protected readonly componentType = "select";
@@ -47,11 +48,11 @@ export class UiSelect extends ControlFieldElement<z.infer<typeof SelectSchema>, 
   protected updateControl() {
     const placeholder = this.props.placeholder ?? DEFAULT_PLACEHOLDER;
     const options = (this.props.options ?? []).filter((option) => typeof option === "string");
-    const key = JSON.stringify([placeholder, options]);
+    const key = JSON.stringify([placeholder, options, this.isRequired]);
     if (key === this.#drawn) return;
     this.#drawn = key;
     const placeholderOption = createOption(placeholder, "");
-    placeholderOption.disabled = true;
+    placeholderOption.disabled = this.isRequired;
     // The base class sets the field's value right after this; keep the current one until then
     const { value } = this.control;
     // Options only: the picker's button stays

@@ -1,6 +1,6 @@
 /**
- * Programs to stream without a recording: the showcase, which draws every component and variant
- * (and the long unbreakable string in each text container), and the prompt's own examples.
+ * Programs to stream without a recording: the showcase, which draws every component and variant,
+ * and the prompt's own examples.
  */
 import { promptOptions } from "./definitions.js";
 import showcase from "./samples/showcase.openui?raw";

@@ -37,8 +37,6 @@
   }
 
   .choice-field__control {
-    --outline-color-focus-visible: var(--color-text-accent);
-
     flex-shrink: 0;
     position: relative;
     inline-size: var(--spacing-times-1_5);
@@ -116,13 +114,13 @@
     .choice-field__control {
       &[type="checkbox"] {
         &:checked:hover:not(:disabled) {
-          background-image: url("/icon/checkbox-checked-hover.svg");
+          background-image: var(--image-checkbox-checked-hover);
         }
       }
 
       &[type="radio"] {
         &:checked:hover:not(:disabled)::before {
-          background-image: url("/icon/radio-dot-hover.svg");
+          background-image: var(--image-radio-dot-hover);
         }
       }
     }

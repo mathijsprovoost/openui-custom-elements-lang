@@ -15,7 +15,7 @@ export class UiCard extends ExampleElement<z.infer<typeof CardSchema>> {
           <h3 class="card__title"></h3>
           <p class="card__description" hidden></p>
         </div>
-        <div class="card__content"><slot></slot></div>
+        <div class="card__content"><slot class="reveal-items"></slot></div>
       </div>
     `);
   }

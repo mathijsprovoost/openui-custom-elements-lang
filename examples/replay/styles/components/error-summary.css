@@ -1,0 +1,70 @@
+/* The box is an error callout (callout.css): this adds the list of links, and an empty state. The
+   element is always present and empty without errors, so `:empty` collapses it. The negative margin
+   then takes back the form's gap below it. */
+@layer component {
+  .error-summary {
+    block-size: max-content;
+    opacity: 1;
+    overflow: hidden;
+    scroll-margin-block: var(--spacing-base);
+    transition-property: block-size, border-width, margin-block-end, opacity, padding-block;
+    transition-duration: var(--transition-duration-medium);
+    transition-timing-function: var(--timing-function-default);
+
+    /* On the pseudo-element, because an icon in the markup would keep the box from being empty. */
+    &::before {
+      content: "";
+      flex-shrink: 0;
+      inline-size: var(--spacing-times-1_5);
+      aspect-ratio: 1;
+      align-self: flex-start;
+      background: var(--color-text-error);
+      mask: url("/icon/seal-warning.svg") center / contain no-repeat;
+    }
+
+    &:empty {
+      block-size: 0;
+      padding-block: 0;
+      margin-block-end: calc(var(--form-row-gap) * -1);
+      border-width: 0;
+      opacity: 0;
+    }
+  }
+
+  .error-summary__content,
+  .error-summary__list {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .error-summary__content {
+    flex-grow: 1;
+    row-gap: var(--spacing-times-0_75);
+    min-inline-size: 0;
+  }
+
+  .error-summary__intro,
+  .error-summary__link {
+    overflow-wrap: anywhere;
+  }
+
+  .error-summary__intro {
+    font: var(--font-body-normal);
+    color: var(--color-text-primary);
+    white-space: pre-line;
+  }
+
+  .error-summary__list {
+    row-gap: var(--spacing-times-0_5);
+  }
+
+  .error-summary__link {
+    font: var(--font-body-normal-link);
+  }
+
+  @media (--forced-colors) {
+    .error-summary::before {
+      background: CanvasText;
+    }
+  }
+}

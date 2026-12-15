@@ -3,7 +3,7 @@
   .form__fields {
     display: flex;
     flex-direction: column;
-    gap: var(--spacing-base);
+    gap: var(--form-row-gap);
   }
 
   .form__buttons {

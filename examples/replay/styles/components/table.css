@@ -4,10 +4,12 @@
     overflow: auto hidden;
   }
 
+  /* As wide as its content, so short values stay near the row they belong to. The minimum keeps the
+     columns apart, and gives the caption room: a caption is never wider than its table. */
   .table__table {
-    inline-size: 100%;
+    min-inline-size: min(320px, 100%);
     border-collapse: collapse;
-    font: var(--font-body-normal-compact);
+    font: var(--font-caption-normal);
 
     /* Fades in fast and out slowly: the hovered row's own duration applies on the way in. */
     tbody tr {

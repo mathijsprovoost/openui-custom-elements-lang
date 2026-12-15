@@ -1,0 +1,11 @@
+/* A link in a sentence is told apart by its underline, because its color differs too little from
+   the text's: this strength keeps the line over 3:1 on every background. In the utility layer, like
+   the foundation's rule it overrides, which would make the line fainter on hover. */
+@layer utility {
+  .text-link.text-hover-underline {
+    &,
+    &:hover {
+      text-decoration-color: rgb(from currentcolor r g b / 0.75);
+    }
+  }
+}
