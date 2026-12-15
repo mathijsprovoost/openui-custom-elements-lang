@@ -49,6 +49,11 @@
     overflow-wrap: anywhere;
   }
 
+  /* Without a hue of its own: the chip background's blue clashes with the tints. */
+  .callout code {
+    background: var(--callout-code-background);
+  }
+
   .callout--error {
     --variant-color: var(--color-text-error);
   }

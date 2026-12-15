@@ -55,6 +55,15 @@
 
     &:disabled {
       cursor: not-allowed;
+
+      /* Gray as when it is off: only the knob's place tells that it is on. */
+      &:checked::before {
+        background: var(--color-background-disabled);
+      }
+
+      &:checked::after {
+        background: var(--gradient-disabled-button-stroke) border-box;
+      }
     }
   }
 

@@ -17,6 +17,7 @@
      where the button's darker hover color falls below 3:1. The hover images hold the same color. */
   [data-theme="light"] {
     --callout-chroma: 0.03;
+    --callout-code-background: var(--color-background-page-emphasis);
     --callout-lightness: 95%;
     --callout-tint: 100%;
     --color-background-bar: oklch(53% 0.075 215deg);
@@ -39,6 +40,7 @@
      their opacity, a change of hue alone doesn't show. */
   [data-theme="dark"] {
     --callout-chroma: c; /* the variant's own, as is its lightness */
+    --callout-code-background: rgb(from var(--color-background-page-emphasis) r g b / 0.35); /* solid black stands out too much */
     --callout-lightness: l;
     --callout-tint: 16%; /* stronger: the navy card cancels out a weaker amber */
     --color-background-bar: oklch(58.5% 0.075 215deg); /* the light theme's teal, lighter for 3:1 */
