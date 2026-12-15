@@ -5,13 +5,17 @@ import { ChoiceGroupElement, text, type ChoiceItem } from "./choice-group.js";
 
 /**
  * Radio buttons for one value, as in react-ui: a string, which is `defaultValue` until the user
- * picks one. Picking stores and checks it at once. The rules check the same value, so a required
- * group with a default passes untouched.
+ * picks one, and is stored once streaming ends. Picking stores and checks it at once. The rules
+ * check the same value, so a required group with a default passes untouched.
  */
 export class UiRadioGroup extends ChoiceGroupElement<z.infer<typeof RadioGroupSchema>> {
   protected readonly componentType = "radio-group";
   protected readonly controlClass = "choice-field__control";
   protected readonly inputType = "radio";
+
+  protected defaultValue(): unknown {
+    return this.props.defaultValue;
+  }
 
   protected fieldValue(field: StateField<unknown>): unknown {
     return field.value ?? this.props.defaultValue;

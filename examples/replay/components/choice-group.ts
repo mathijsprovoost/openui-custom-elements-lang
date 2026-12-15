@@ -150,10 +150,17 @@ export abstract class ChoiceGroupElement<Props extends GroupProps> extends Field
 /**
  * Base of CheckBoxGroup and SwitchGroup, whose value is an object of item name to checked, as in
  * react-ui: an item not stored yet takes its `defaultChecked`. That aggregate is also what the
- * rules check, so a required group with an item checked by default passes untouched.
+ * rules check, so a required group with an item checked by default passes untouched. The defaults
+ * are stored once streaming ends, every item included (false when it has no `defaultChecked`),
+ * so an untouched group sends what it shows.
  */
 export abstract class AggregateGroupElement<Props extends GroupProps> extends ChoiceGroupElement<Props> {
   protected readonly inputType = "checkbox";
+
+  protected defaultValue(): Record<string, boolean> | undefined {
+    const defaults = this.#aggregate(null);
+    return Object.keys(defaults).length > 0 ? defaults : undefined;
+  }
 
   protected fieldValue(field: StateField<unknown>): Record<string, boolean> {
     return this.#aggregate(field);

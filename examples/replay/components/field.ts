@@ -1,5 +1,5 @@
 import { parseStructuredRules, type ParsedRule, type StateField } from "@openuidev/lang-core";
-import { stateField } from "openui-custom-elements-lang";
+import { formNameOf, stateField } from "openui-custom-elements-lang";
 import { ExampleElement } from "./base.js";
 import { formOf, type UiForm } from "./form.js";
 
@@ -75,6 +75,15 @@ export abstract class FieldElement<Props extends FieldProps> extends ExampleElem
     return stateField(this, name, this.props.value, this.componentType);
   }
 
+  /**
+   * The value the field shows before the user sets one, stored in the form state once streaming
+   * ends (vue-lang's `useSetDefaultValue`), so an untouched field sends what it shows. Undefined
+   * for none.
+   */
+  protected defaultValue(): unknown {
+    return undefined;
+  }
+
   /** The value the rules check: the stored one, unless the field fills in its defaults. */
   protected fieldValue(field: StateField<unknown>): unknown {
     return field.value;
@@ -106,6 +115,7 @@ export abstract class FieldElement<Props extends FieldProps> extends ExampleElem
     this.#marker.textContent = this.hasMarker && isRuleKnown ? marker : "";
     const field = this.field();
     this.updateControls(field);
+    this.#applyDefault(field);
     this.#register(field);
     const error = field ? this.#form?.validation.getFieldError(field.name) : undefined;
     this.#error.textContent = error ?? "";
@@ -113,6 +123,23 @@ export abstract class FieldElement<Props extends FieldProps> extends ExampleElem
       if (error) control.setAttribute(ATTRIBUTE_ARIA_INVALID, "true");
       else control.removeAttribute(ATTRIBUTE_ARIA_INVALID);
     }
+  }
+
+  /**
+   * Ask the runtime to store the default; it writes only once streaming has ended and while the
+   * field has no value, so the store change this causes makes the next call do nothing. Not for a
+   * `$binding`: the runtime would write the form state, and the binding's variable gets its
+   * default where it is declared.
+   */
+  #applyDefault(field: StateField<unknown> | null) {
+    if (!field || field.isReactive || !this.openui) return;
+    this.openui.applyDefault({
+      componentType: this.componentType,
+      defaultValue: this.defaultValue(),
+      existingValue: field.value,
+      formName: formNameOf(this),
+      name: field.name,
+    });
   }
 
   /** Register the rules once the field has streamed in, under its current name. */
