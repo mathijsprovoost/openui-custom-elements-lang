@@ -16,6 +16,7 @@ export const library = createLibrary({
     defineComponent({ ...definitions.Callout, component: "ui-callout" }),
     defineComponent({ ...definitions.Stat, component: "ui-stat" }),
     defineComponent({ ...definitions.Table, component: "ui-table" }),
+    defineComponent({ ...definitions.BarChart, component: "ui-bar-chart" }),
     defineComponent({ ...definitions.Form, component: "ui-form" }),
     defineComponent({ ...definitions.Input, component: "ui-input" }),
     defineComponent({ ...definitions.Select, component: "ui-select" }),

@@ -52,17 +52,17 @@ const REPLIES = {
   },
   "dashboard-forecast": {
     follows: "dashboard",
-    prompt: "Forecast next month's Northwind Notes usage based on these trends",
+    prompt: "Forecast next month's Northwind Notes usage if current trends continue",
     title: "Dashboard: forecast next month",
   },
   "dashboard-sales": {
     follows: "dashboard",
-    prompt: "What could explain the drop in Northwind Notes activity for the Sales team?",
+    prompt: "What could explain the drop in Sales notes at Northwind Notes, and how can I investigate it?",
     title: "Dashboard: why Sales dropped",
   },
   "dashboard-storage": {
     follows: "dashboard",
-    prompt: "Suggest a storage cleanup plan for Northwind Notes",
+    prompt: "Suggest a plan to reduce Northwind Notes storage usage before it fills up",
     title: "Dashboard: storage cleanup plan",
   },
   "demo-submit": {

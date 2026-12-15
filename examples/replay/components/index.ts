@@ -1,4 +1,5 @@
 /** Registers the example's custom elements, under the tag names `library.ts` gives them. */
+import { UiBarChart } from "./bar-chart.js";
 import { UiButton } from "./button.js";
 import { UiCallout } from "./callout.js";
 import { UiCard } from "./card.js";
@@ -17,6 +18,7 @@ import { UiTextContent } from "./text-content.js";
 import { UiTextarea } from "./textarea.js";
 
 const ELEMENTS: Record<string, CustomElementConstructor> = {
+  "ui-bar-chart": UiBarChart,
   "ui-button": UiButton,
   "ui-callout": UiCallout,
   "ui-card": UiCard,

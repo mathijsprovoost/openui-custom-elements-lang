@@ -1,4 +1,4 @@
-root = Stack([intro, kpis, details, info, success, warning, error, demo, followUps], "lg")
+root = Stack([intro, kpis, details, charts, losses, info, success, warning, error, demo, followUps], "lg")
 $name = ""
 $tone = "friendly"
 intro = TextContent("## Showcase\nEvery component of the example, and each variant once. Text supports **bold**, *italics*, [links](https://www.openui.com) and `inline code`.\n\nA second paragraph, after a blank line.\n\n1. A numbered item\n   - a bullet inside it\n   - another bullet\n2. A second numbered item\n   1. a numbered item inside it\n   2. and another\n\n- A bullet item\n  1. a numbered item inside it\n  - a bullet inside it\n- A second bullet item\n\n### A smaller heading\n\n> A quotation.\n\n```\nroot = Stack([card])\ncard = Card(\"Hello\", [])\n```")
@@ -15,6 +15,13 @@ cardText = TextContent("A card can hold any component, such as this text and the
 cardButtons = Row([c1, c2])
 c1 = Button("In a card", @ToAssistant("A button in a card"), "outline")
 c2 = Button("Also in a card", @ToAssistant("Another button in a card"), "secondary")
+charts = Row([oneSeries, twoSeries])
+oneSeries = Card("One series", [weeks], "Every bar shows its value.")
+weeks = BarChart(["W1", "W2", "W3", "W4"], [{name: "Revenue", values: [10.1, 11.4, 12.3, 14.4]}], "Weekly revenue", "$", "k")
+twoSeries = Card("Two series", [teams], "The second one has hatched bars in its own color, and a legend names both.")
+teams = BarChart(["Design", "Product", "Support", "Sales"], [{name: "This month", values: [4210, 3880, 2950, 1120]}, {name: "Last month", values: [3120, 3020, 2300, 1900]}], "Notes per team")
+losses = Card("Bars below zero", [change], "A negative value runs the other way, and zero has no bar.")
+change = BarChart(["Design", "Product", "Support", "Sales"], [{name: "Change", values: [34.9, 28.5, 0, -41.1]}], "Change since last month", "", "%")
 info = Callout("info", "Info", "With **inline** markdown, a [link](https://www.openui.com) and `code`.")
 success = Callout("success", "Success, without a description")
 warning = Callout("warning", "Warning", "Something needs a look.")

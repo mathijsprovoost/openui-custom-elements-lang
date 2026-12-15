@@ -40,6 +40,16 @@ hours = Table(["Project", "Team", "Status", "Planned", "Booked"], [
     title: "A table",
   },
   {
+    description: "Two series, with a legend and a value for each bar.",
+    program: `root = Stack([card])
+card = Card("Museum visitors", [visitors], "Weekdays against weekends, last month.")
+visitors = BarChart(["Paintings", "Sculpture", "Photography", "Design"], [
+  {name: "Weekdays", values: [2150, 980, 1240, 760]},
+  {name: "Weekends", values: [1890, 1120, 1610, 840]}
+])`,
+    title: "A bar chart",
+  },
+  {
     description: "A $variable that a field sets and a text shows.",
     program: `root = Stack([card])
 $city = ""

@@ -19,6 +19,9 @@
     --callout-chroma: 0.03;
     --callout-lightness: 95%;
     --callout-tint: 100%;
+    --color-background-bar: oklch(53% 0.075 215deg);
+    --color-background-bar-second: oklch(64% 0.0865 15.82deg); /* the dark theme's pink, darker for 3:1 */
+    --color-background-bar-second-line: oklch(57% 0.0865 15.82deg); /* its hatching, away from the background */
     --color-background-button-secondary: oklch(70% 0.19 50deg / 0.23); /* brighter than the button: that one turns beige */
     --color-background-button-secondary-hover: oklch(70% 0.19 50deg / 0.33);
     --color-background-control-hover: var(--color-background-button-hover);
@@ -38,6 +41,9 @@
     --callout-chroma: c; /* the variant's own, as is its lightness */
     --callout-lightness: l;
     --callout-tint: 16%; /* stronger: the navy card cancels out a weaker amber */
+    --color-background-bar: oklch(58.5% 0.075 215deg); /* the light theme's teal, lighter for 3:1 */
+    --color-background-bar-second: #cb8589;
+    --color-background-bar-second-line: oklch(76% 0.0865 15.82deg); /* its hatching, away from the background */
     --color-background-button-secondary: rgb(from var(--color-border-button) r g b / 0.2);
     --color-background-button-secondary-hover: rgb(from var(--color-border-button) r g b / 0.3);
     --color-background-card: oklch(27.15% 0.0131 274.06deg);

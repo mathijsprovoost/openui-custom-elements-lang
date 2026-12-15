@@ -17,6 +17,7 @@
 @import "./portfolio/utility/text.css";
 
 @import "./base/code.css";
+@import "./components/bar-chart.css";
 @import "./components/button.css";
 @import "./components/callout.css";
 @import "./components/card.css";

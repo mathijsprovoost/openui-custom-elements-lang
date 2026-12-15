@@ -1,6 +1,8 @@
 @layer component {
+  /* Fills its host, so the cards in a row are as tall as the tallest. */
   .card {
     position: relative;
+    block-size: 100%;
     padding: var(--box-padding-inline);
   }
 

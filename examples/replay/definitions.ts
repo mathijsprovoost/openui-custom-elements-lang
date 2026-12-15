@@ -5,9 +5,10 @@
  * Ported from OpenUI's Vue example (`examples/app-frameworks/vue/app/components/openui/definitions.ts`,
  * commit c279b04), copyright (c) 2011-2024 Thesys Inc., MIT license. Changes: `action` and
  * `reactive` come from lang-core (`reactive` from its `/runtime` entry) instead of vue-lang, and
- * Chart is left out, so the sales example shows its weekly revenue in a Table and the chart rule
- * is gone. Card also takes an Input, because the greeting example puts one there, and a SwitchGroup,
- * because a switch takes effect at once: choices sent with a Form's button are checkboxes.
+ * Chart, which draws four types through a chart library, is replaced by BarChart: the same labels
+ * and series, with a prefix and suffix for the values. Card also takes an Input, because the
+ * greeting example puts one there, and a SwitchGroup, because a switch takes effect at once:
+ * choices sent with a Form's button are checkboxes.
  *
  * RadioGroup, CheckBoxGroup and SwitchGroup, with their items, come from OpenUI's react-ui
  * (`packages/react-ui/src/genui-lib/`, the same commit and license). Changes: each group takes a
@@ -61,6 +62,14 @@ export const TableSchema = z.object({
   columns: z.array(z.string()),
   rows: z.array(z.array(z.union([z.string(), z.number()]))),
   caption: z.string().optional(),
+});
+
+export const BarChartSchema = z.object({
+  labels: z.array(z.string()),
+  series: z.array(z.object({ name: z.string(), values: z.array(z.number()) })),
+  title: z.string().optional(),
+  prefix: z.string().optional(),
+  suffix: z.string().optional(),
 });
 
 export const InputSchema = z.object({
@@ -151,6 +160,7 @@ export const CardSchema = z.object({
         CalloutSchema,
         StatSchema,
         TableSchema,
+        BarChartSchema,
         FormSchema,
         ButtonSchema,
         RowSchema,
@@ -170,7 +180,17 @@ export const RowSchema = z.object({
 
 export const StackSchema = z.object({
   children: z.array(
-    z.union([CardSchema, RowSchema, TextContentSchema, CalloutSchema, StatSchema, TableSchema, FormSchema, ButtonSchema]),
+    z.union([
+      CardSchema,
+      RowSchema,
+      TextContentSchema,
+      CalloutSchema,
+      StatSchema,
+      TableSchema,
+      BarChartSchema,
+      FormSchema,
+      ButtonSchema,
+    ]),
   ),
   gap: z.enum(["sm", "md", "lg"]).optional(),
 });
@@ -210,6 +230,12 @@ export const definitions = {
     name: "Table",
     props: TableSchema,
     description: "A data table. Every row has one cell per column.",
+  },
+  BarChart: {
+    name: "BarChart",
+    props: BarChartSchema,
+    description:
+      'Horizontal bars that compare numbers, e.g. per team or per week. Use one or two series: a second one compares each label with another period or group. prefix and suffix go around every value, e.g. "$" and "k".',
   },
   Form: {
     name: "Form",
@@ -276,11 +302,12 @@ export const definitions = {
 
 export const promptOptions: PromptOptions = {
   preamble:
-    "You are a helpful assistant that answers with interactive UI. Every reply is an OpenUI Lang program: use cards, stats, tables and forms to make answers easy to scan, and keep the text short.",
+    "You are a helpful assistant that answers with interactive UI. Every reply is an OpenUI Lang program: use cards, stats, tables, charts and forms to make answers easy to scan, and keep the text short.",
   additionalRules: [
     "Always use Stack as the root and write root = Stack(...) first.",
     "Group related content in Cards with clear titles.",
     "Put Stat tiles and Buttons side by side in a Row.",
+    "Every series of a BarChart has one value per label.",
     "In forms, every field has a name and a label; required fields use rules, e.g. {required: true}.",
     'Declare state with $name = default. Pass a $variable as a field\'s value to bind it, and use it in text with "Text " + $name so the text updates while the user types.',
     'End with 2 or 3 follow-up suggestions as Buttons with @ToAssistant("...") in a Row.',
@@ -301,7 +328,7 @@ s1 = Stat("Revenue", "$48.2k", "+12%", "up")
 s2 = Stat("Orders", "1,284", "+4%", "up")
 s3 = Stat("Refunds", "23", "-8%", "down")
 trend = Card("Weekly revenue", [weeks])
-weeks = Table(["Week", "Revenue"], [["W1", "$10.1k"], ["W2", "$11.4k"], ["W3", "$12.3k"], ["W4", "$14.4k"]])
+weeks = BarChart(["W1", "W2", "W3", "W4"], [{name: "Revenue", values: [10.1, 11.4, 12.3, 14.4]}], "", "$", "k")
 followUps = Row([b1, b2])
 b1 = Button("Break down by region", @ToAssistant("Break down last month's sales by region"), "outline")
 b2 = Button("Compare with last year", @ToAssistant("Compare last month's sales with the same month last year"), "outline")`,
