@@ -127,4 +127,54 @@
       }
     }
   }
+
+  /* Images keep their own colors, so the checked states are drawn in system colors instead. The
+     longer selectors match the ones that set the disabled and hover images. */
+  @media (--forced-colors) {
+    .choice-field__control {
+      &[type="checkbox"] {
+        &,
+        &:checked:hover:not(:disabled),
+        &:disabled:checked {
+          background-image: none;
+        }
+
+        /* No border: Chrome draws Highlight lighter in a border than in a background. */
+        &:checked {
+          border-style: none;
+          background-color: Highlight;
+
+          &::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: HighlightText;
+            mask: url("/icon/check-bold.svg") center / 16px no-repeat;
+          }
+        }
+
+        &:disabled:checked {
+          border-style: solid;
+          border-color: GrayText;
+          background-color: Canvas;
+
+          &::before {
+            background: GrayText;
+          }
+        }
+      }
+
+      &[type="radio"] {
+        &::before,
+        &:checked:hover:not(:disabled)::before {
+          border-radius: 50%;
+          background: Highlight;
+        }
+
+        &:checked:disabled::before {
+          background: GrayText;
+        }
+      }
+    }
+  }
 }

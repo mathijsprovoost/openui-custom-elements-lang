@@ -8,4 +8,12 @@
   [data-theme="dark"] {
     --color-text-success: oklch(80% 0.15 155deg);
   }
+
+  /* The foundation turns the error border into Mark, and the error text follows it. Mark is a
+     background color: text and icons take the normal text color, the border keeps Mark. */
+  @media (--forced-colors) {
+    :root {
+      --color-text-error: CanvasText;
+    }
+  }
 }

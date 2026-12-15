@@ -6,7 +6,8 @@
  * commit c279b04), copyright (c) 2011-2024 Thesys Inc., MIT license. Changes: `action` and
  * `reactive` come from lang-core (`reactive` from its `/runtime` entry) instead of vue-lang, and
  * Chart is left out, so the sales example shows its weekly revenue in a Table and the chart rule
- * is gone.
+ * is gone. Card also takes an Input, because the greeting example puts one there, and a SwitchGroup,
+ * because a switch takes effect at once: choices sent with a Form's button are checkboxes.
  *
  * RadioGroup, CheckBoxGroup and SwitchGroup, with their items, come from OpenUI's react-ui
  * (`packages/react-ui/src/genui-lib/`, the same commit and license). Changes: each group takes a
@@ -145,7 +146,17 @@ export const CardSchema = z.object({
   title: z.string(),
   get children() {
     return z.array(
-      z.union([TextContentSchema, CalloutSchema, StatSchema, TableSchema, FormSchema, ButtonSchema, RowSchema]),
+      z.union([
+        TextContentSchema,
+        CalloutSchema,
+        StatSchema,
+        TableSchema,
+        FormSchema,
+        ButtonSchema,
+        RowSchema,
+        InputSchema,
+        SwitchGroupSchema,
+      ]),
     );
   },
   description: z.string().optional(),
@@ -208,7 +219,7 @@ export const definitions = {
   Input: {
     name: "Input",
     props: InputSchema,
-    description: "A single-line text field inside a Form.",
+    description: "A single-line text field, inside a Form, or directly in a Card when it is bound to a $variable.",
   },
   Select: {
     name: "Select",
@@ -235,7 +246,7 @@ export const definitions = {
     name: "CheckBoxGroup",
     props: CheckBoxGroupSchema,
     description:
-      "Checkboxes to pick any number of its CheckBoxItems, inside a Form. Its value maps each item's name to true or false; {required: true} asks for at least one.",
+      "Checkboxes to pick any number of its CheckBoxItems, or to turn options on or off, inside a Form. Its value maps each item's name to true or false; {required: true} asks for at least one.",
   },
   CheckBoxItem: {
     name: "CheckBoxItem",
@@ -247,7 +258,7 @@ export const definitions = {
     name: "SwitchGroup",
     props: SwitchGroupSchema,
     description:
-      "On/off switches for settings, inside a Form. Its value maps each item's name to true or false.",
+      "On/off switches that take effect immediately, directly in a Card and bound to a $variable. For choices sent with a Form's button, use CheckBoxGroup. Its value maps each item's name to true or false.",
   },
   SwitchItem: {
     name: "SwitchItem",
@@ -316,8 +327,8 @@ monthly = RadioItem("Monthly", "One longer issue at the start of the month.", "m
 topics = CheckBoxGroup("topics", "Topics", [product, events], {required: true})
 product = CheckBoxItem("Product news", "New features and fixes.", "product", true)
 events = CheckBoxItem("Events", "Meetups and webinars.", "events")
-extras = SwitchGroup("extras", "Extras", [tips])
-tips = SwitchItem("Tips", "A short tip at the end of each issue.", "tips", true)
+extras = CheckBoxGroup("extras", "Extras", [tips])
+tips = CheckBoxItem("Tips", "A short tip at the end of each issue.", "tips", true)
 save = Button("Save", @ToAssistant("Save my newsletter settings"), "primary")`,
     `User: What is the difference between REST and GraphQL?
 

@@ -52,4 +52,41 @@
       cursor: not-allowed;
     }
   }
+
+  /* Gradients are dropped here, so the knob's ring becomes a border, and system colors fill the
+     knob of a switch that is on, as they do a checked radio. */
+  @media (--forced-colors) {
+    .toggle__input {
+      /* The same with and without focus: Chrome's own focus color stays painted after a blur. */
+      border-color: CanvasText;
+
+      /* The color Chrome gives a hovered radio or checkbox, which the line above replaces. */
+      &:hover:not(:disabled) {
+        border-color: Highlight;
+      }
+
+      &::before {
+        border-color: CanvasText;
+        background: Canvas;
+      }
+
+      &::after {
+        content: none;
+      }
+
+      /* No border: Chrome draws Highlight lighter in a border than in a background. */
+      &:checked::before {
+        border-style: none;
+        background: Highlight;
+      }
+
+      &:disabled::before {
+        border-color: GrayText;
+      }
+
+      &:checked:disabled::before {
+        background: GrayText;
+      }
+    }
+  }
 }

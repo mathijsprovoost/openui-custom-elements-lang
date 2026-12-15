@@ -53,7 +53,10 @@
     "build": "tsup src/index.ts src/define.ts --format esm --dts --clean",
     "example": "vite --config examples/replay/vite.config.ts",
     "example:build": "vite build --config examples/replay/vite.config.ts",
+    "example:record": "node scripts/record.mjs",
     "lint": "eslint .",
+    "prepare": "npm run build",
+    "spec-coverage": "node scripts/spec-coverage.mjs",
     "test": "vitest run --passWithNoTests",
     "typecheck": "tsc --noEmit"
   },
