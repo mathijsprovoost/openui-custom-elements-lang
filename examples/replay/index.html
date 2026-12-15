@@ -3,7 +3,21 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>openui-custom-elements-lang: replay</title>
+    <meta name="description" content="Watch OpenUI Lang replies stream in as native custom elements, without a framework. Play a recorded reply, use its interface, or edit the program.">
+    <meta name="author" content="Mathijs Provoost">
+    <title>OpenUI playground: openui-custom-elements-lang</title>
+    <!-- The link preview. Absolute URLs, because a preview can't resolve a path: they name the address the page is
+         hosted at -->
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="OpenUI playground: openui-custom-elements-lang">
+    <meta property="og:description" content="Watch OpenUI Lang replies stream in as native custom elements, without a framework.">
+    <meta property="og:url" content="https://mathijs.pro/openui-playground/">
+    <meta property="og:image" content="https://mathijs.pro/openui-playground/share/preview.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="The playground: an OpenUI Lang program, and beside it the usage dashboard it draws, with figures and a bar chart. The left half is in the light theme, the right half in the dark one.">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="icon" href="/icon/favicon.svg" type="image/svg+xml">
     <!-- The stored theme before the first paint: the key and the Auto resolution mirror STORAGE_KEY
          and applyTheme in theme-switcher.ts -->
     <script>
@@ -22,30 +36,38 @@
   <body>
     <main class="replay">
       <div class="replay__header">
-        <h1 class="replay__title">openui-custom-elements-lang</h1>
+        <div class="replay__title-row">
+          <h1 class="replay__title">OpenUI playground</h1>
+          <theme-switcher>
+            <fieldset class="segmented-control">
+              <legend class="segmented-control__legend">Theme:</legend>
+              <div class="segmented-control__items">
+                <label class="segmented-control__item">
+                  <input class="segmented-control__input focus-visible-donut increase-hit-area" type="radio" name="theme" value="light">
+                  <span class="segmented-control__label">Light</span>
+                </label>
+                <label class="segmented-control__item">
+                  <input class="segmented-control__input focus-visible-donut increase-hit-area" type="radio" name="theme" value="dark">
+                  <span class="segmented-control__label">Dark</span>
+                </label>
+                <label class="segmented-control__item">
+                  <input class="segmented-control__input focus-visible-donut increase-hit-area" type="radio" name="theme" value="auto" checked>
+                  <span class="segmented-control__label">Auto</span>
+                </label>
+              </div>
+            </fieldset>
+          </theme-switcher>
+        </div>
         <p class="replay__lead">
-          An OpenUI Lang response streams into <code>&lt;openui-renderer&gt;</code>, which draws it as the page's own
-          custom elements, without a framework.
+          An
+          <a class="replay__lead-link text-link text-hover-underline" href="https://www.openui.com/" rel="noreferrer" target="_blank">OpenUI</a>
+          Lang response streams into <code>&lt;openui-renderer&gt;</code>, which draws it as the page's own
+          <b>custom elements, without a framework</b>.
         </p>
-        <theme-switcher>
-          <fieldset class="segmented-control">
-            <legend class="segmented-control__legend">Theme:</legend>
-            <div class="segmented-control__items">
-              <label class="segmented-control__item">
-                <input class="segmented-control__input focus-visible-donut increase-hit-area" type="radio" name="theme" value="light">
-                <span class="segmented-control__label">Light</span>
-              </label>
-              <label class="segmented-control__item">
-                <input class="segmented-control__input focus-visible-donut increase-hit-area" type="radio" name="theme" value="dark">
-                <span class="segmented-control__label">Dark</span>
-              </label>
-              <label class="segmented-control__item">
-                <input class="segmented-control__input focus-visible-donut increase-hit-area" type="radio" name="theme" value="auto" checked>
-                <span class="segmented-control__label">Auto</span>
-              </label>
-            </div>
-          </fieldset>
-        </theme-switcher>
+        <p class="replay__credits">
+          <span>By <a class="replay__credits-link text-link text-hover-underline increase-hit-area" href="https://mathijs.pro/portfolio/" target="_blank">Mathijs Provoost</a></span>
+          <a class="replay__credits-link text-link text-hover-underline increase-hit-area" href="https://github.com/mathijsprovoost/openui-custom-elements-lang" rel="noreferrer" target="_blank">View on GitHub</a>
+        </p>
       </div>
 
       <div class="replay__aside">

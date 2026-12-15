@@ -22,6 +22,7 @@
 
   .replay__header {
     gap: var(--spacing-times-0_5);
+    margin-block-end: var(--spacing-base); /* on top of the page's gap */
   }
 
   /* Below desktop its sections are the grid's own items, with the events after the output. */
@@ -39,14 +40,50 @@
     background: var(--color-border-button) border-box;
   }
 
+  /* The theme switch at the end of the title's line, or below the title where both don't fit. */
+  .replay__title-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-times-0_5) var(--spacing-base);
+    margin-block-end: var(--spacing-base); /* on top of the header's gap */
+  }
+
   .replay__title {
     font: var(--font-heading-display);
     overflow-wrap: anywhere;
   }
 
   .replay__lead {
-    color: var(--color-text-secondary);
+    color: var(--color-text-primary);
     text-wrap: pretty;
+  }
+
+  .replay__lead-link {
+    color: var(--color-text-primary);
+
+    &:hover {
+      color: var(--color-text-accent);
+    }
+  }
+
+  .replay__credits {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-times-0_5) var(--spacing-base);
+    font: var(--font-caption-normal);
+    color: var(--color-text-secondary);
+  }
+
+  .replay__credits-link {
+    --increase-hit-area-inset: min(0px, (100% - 44px) / 2) 0;
+
+    color: var(--color-text-secondary);
+
+    &:hover {
+      color: var(--color-text-accent);
+    }
   }
 
   .replay__heading {
@@ -219,6 +256,19 @@
           flex-shrink: 0;
         }
       }
+    }
+  }
+}
+
+/* In the utility layer, to replace the transition of .text-hover-underline. The color only: the
+   underline is made of it, so it follows by itself. In fast and out slowly, as every hover. */
+@layer utility {
+  .replay__credits-link,
+  .replay__lead-link {
+    transition: color 0.5s var(--timing-function-default);
+
+    &:hover {
+      transition-duration: var(--transition-duration-default);
     }
   }
 }
