@@ -18,7 +18,7 @@ Built for the [Burn The Chat](https://www.burnthechat.com/) buildathon, Renderer
 
 ## Try the example
 
-The example replays model replies with their recorded timing, so it needs no API key. Use it [online](https://mathijs.pro/openui-playground/), or run it yourself with Node 22.12 or later:
+The example replays model replies with their recorded timing, so it needs no API key. Use it [online](https://mathijs.pro/openui-playground/), or run it yourself with Node 22.18 or later:
 
 ```sh
 git clone https://github.com/mathijsprovoost/openui-custom-elements-lang.git
