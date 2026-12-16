@@ -1,5 +1,7 @@
 # openui-custom-elements-lang
 
+[![CI](https://github.com/mathijsprovoost/openui-custom-elements-lang/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/mathijsprovoost/openui-custom-elements-lang/actions/workflows/ci.yml)
+
 Streaming [OpenUI Lang](https://www.openui.com/docs/openui-lang/syntax) renderer for web components: draws model output as your own custom elements, framework-free.
 
 Built for the [Burn The Chat](https://www.burnthechat.com/) buildathon, Renderer track.
