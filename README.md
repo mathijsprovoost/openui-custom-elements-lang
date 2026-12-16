@@ -4,6 +4,8 @@ Streaming [OpenUI Lang](https://www.openui.com/docs/openui-lang/syntax) renderer
 
 Built for the [Burn The Chat](https://www.burnthechat.com/) buildathon, Renderer track.
 
+**Try it live: [mathijs.pro/openui-playground](https://mathijs.pro/openui-playground/)**
+
 ![The example page. On the left, an OpenUI Lang program. On the right, the request it answers and the usage dashboard it draws: three figures, a bar chart and a table.](docs/playground.png)
 
 - **Your elements, no framework.** A component in the library names a custom element. Write it by hand or with any tool that outputs custom elements.
@@ -14,7 +16,7 @@ Built for the [Burn The Chat](https://www.burnthechat.com/) buildathon, Renderer
 
 ## Try the example
 
-The example replays model replies with their recorded timing, so it needs no API key. Node 22.12 or later is required.
+The example replays model replies with their recorded timing, so it needs no API key. Use it [online](https://mathijs.pro/openui-playground/), or run it yourself with Node 22.12 or later:
 
 ```sh
 git clone https://github.com/mathijsprovoost/openui-custom-elements-lang.git
