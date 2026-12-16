@@ -6,7 +6,7 @@ Built for the [Burn The Chat](https://www.burnthechat.com/) buildathon, Renderer
 
 **Try it live: [mathijs.pro/openui-playground](https://mathijs.pro/openui-playground/)**
 
-![The example page. On the left, an OpenUI Lang program. On the right, the request it answers and the usage dashboard it draws: three figures, a bar chart and a table.](docs/playground.png)
+![The example page. On the left, an OpenUI Lang program. On the right, the request it answers and the usage dashboard it draws: three figures, a bar chart and a table. The left half is in the light theme, the right half in the dark one.](docs/playground.png)
 
 - **Your elements, no framework.** A component in the library names a custom element. Write it by hand or with any tool that outputs custom elements.
 - **Stable while it streams.** An element is created once and updated in place, so focus, scroll position and CSS state survive every chunk. Parts a chunk didn't change aren't touched.
