@@ -4,7 +4,7 @@
 
 Streaming [OpenUI Lang](https://www.openui.com/docs/openui-lang/syntax) renderer for web components: draws model output as your own custom elements, framework-free.
 
-Built for the [Burn The Chat](https://www.burnthechat.com/) buildathon, Renderer track.
+Built for the [Burn The Chat](https://www.burnthechat.com/leaderboard/?project=6ee6ef71-7900-49d2-81f2-1efc585dc777) buildathon, Renderer track.
 
 **Try it live: [mathijs.pro/openui-playground](https://mathijs.pro/openui-playground/)**
 
