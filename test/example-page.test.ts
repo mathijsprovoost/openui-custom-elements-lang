@@ -3,7 +3,7 @@
  * And the example programs beside the program field, and the message about a program with problems.
  */
 import { createParser } from "@openuidev/lang-core";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import page from "../examples/replay/index.html?raw";
 import { library } from "../examples/replay/library.js";
 import { PROGRAM_EXAMPLES } from "../examples/replay/program-examples.js";
@@ -82,7 +82,76 @@ describe("the replay page", () => {
   it("has nothing to play again when the pasted program is removed", () => {
     type("root = Stack([])");
     type(" ");
+    expect([play().disabled, restart().disabled]).toEqual([true, true]);
+  });
+
+  it("has nothing to play when the program is cleared after a reply, until there is one again", () => {
+    find<HTMLInputElement>('input[value="instant"]').checked = true;
+    type('root = TextContent("Hello")');
+    play().click();
+    expect(play().textContent).toBe("Play");
+    type("");
+    expect([play().disabled, restart().disabled]).toEqual([true, true]);
+    type('root = TextContent("Hello again")');
+    expect([play().disabled, restart().disabled]).toEqual([false, false]);
+  });
+
+  it("can still pause a reply whose program is cleared, but not play it again", () => {
+    source().value = "recording:0";
+    source().dispatchEvent(new Event("change"));
+    play().click();
+    type("");
+    expect(play().textContent).toBe("Pause");
+    expect([play().disabled, restart().disabled]).toEqual([false, true]);
+    play().click();
+    expect(play().textContent).toBe("Play");
     expect(play().disabled).toBe(true);
+  });
+});
+
+describe("what the visitor does, announced on the document", () => {
+  const listenForActions = () => {
+    const actions: unknown[] = [];
+    const listen = (event: Event) => actions.push((event as CustomEvent).detail);
+    document.addEventListener("visitor-action", listen);
+    onTestFinished(() => document.removeEventListener("visitor-action", listen));
+    return actions;
+  };
+
+  it("names Play, Restart and an example, but not Pause", () => {
+    const actions = listenForActions();
+    source().value = "recording:0";
+    source().dispatchEvent(new Event("change"));
+    expect(actions).toEqual([]);
+    play().click();
+    play().click();
+    expect(play().textContent).toBe("Play");
+    restart().click();
+    examples().querySelector("button")?.click();
+    expect(actions).toEqual([{ name: "play" }, { name: "restart" }, { name: "example" }]);
+  });
+
+  it("names a follow-up, without its text", () => {
+    const actions = listenForActions();
+    const act = (type: string) => {
+      const detail = { humanFriendlyMessage: "Something private", params: {}, type };
+      find("openui-renderer").dispatchEvent(new CustomEvent("openui-action", { bubbles: true, detail }));
+    };
+    act("open_url");
+    expect(actions).toEqual([]);
+    act("continue_conversation");
+    expect(actions).toEqual([{ name: "follow-up" }]);
+  });
+
+  it("names the chosen theme", () => {
+    const actions = listenForActions();
+    // From the second page on it is defined already, and happy-dom connects it before its radios exist
+    const switcher = find("theme-switcher");
+    switcher.replaceWith(switcher.cloneNode(true));
+    const dark = find<HTMLInputElement>('theme-switcher input[value="dark"]');
+    dark.checked = true;
+    dark.dispatchEvent(new Event("change", { bubbles: true }));
+    expect(actions).toEqual([{ name: "theme", value: "dark" }]);
   });
 });
 
@@ -177,13 +246,11 @@ describe("the message about a program's problems", () => {
     expect(anchor?.target).toBe("_blank");
   });
 
-  it("goes away with the next program, and says when that is empty", async () => {
+  it("goes away with the next program", async () => {
     playAtOnce("hello");
     await expect.poll(message).not.toBeNull();
     playAtOnce('root = TextContent("ok")');
     expect(message()).toBeNull();
-    playAtOnce("  ");
-    expect(message()?.textContent).toBe("The program is empty");
   });
 
   it.each([...SAMPLES, ...PROGRAM_EXAMPLES])("doesn't show for $title", async ({ program: text }) => {

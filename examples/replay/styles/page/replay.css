@@ -139,10 +139,32 @@
     min-block-size: calc(100dvh - var(--spacing-base) * 2);
   }
 
+  /* The explanation, centered away from the column beside it, with its heading above its start. Once
+     a reply plays, the explanation is hidden and the same heading goes back to the column's edge. */
+  .replay__how-to,
+  .replay__heading:has(+ .replay__how-to:not([hidden])) {
+    inline-size: 100%; /* auto margins would shrink the heading to its text */
+    max-inline-size: 480px; /* about 55 characters on a line in the card */
+    margin-inline: auto;
+  }
+
+  /* Not the card's 100%: below desktop the explanation's height is definite, because the grid
+     stretches the output, so the card would be as tall as the explanation and run over the events. */
+  .replay__how-to .card {
+    block-size: auto;
+  }
+
   /* Up by about the space above the capitals in the first line, as a card's header is, so the steps
      look as far from the top of the card as from its side. */
   .replay__steps {
     margin-block: calc(var(--spacing-times-0_25) * -1);
+  }
+
+  .replay__step-note {
+    display: block;
+    margin-block-start: var(--spacing-times-0_5);
+    font: var(--font-caption-normal);
+    color: var(--color-text-secondary);
   }
 
   /* The icon of a button without a recorded answer (button.css), in the explanation's text. */
@@ -152,7 +174,7 @@
     aspect-ratio: 1;
     background: var(--color-text-disabled);
     mask: url("/icon/chat-slash-bold.svg") center / contain no-repeat;
-    vertical-align: -0.28em; /* centers it on the lowercase letters */
+    vertical-align: calc(0.32em - 9px); /* centers it on the lowercase letters: 9px is half its size */
 
     @media (--forced-colors) {
       background: CanvasText;

@@ -3,6 +3,8 @@
  * be shared with any other project served on the same port. The inline script in `index.html`
  * reads the same key before the first paint.
  */
+import { announce } from "./visitor-actions.js";
+
 const MEDIA_QUERY_COLOR_SCHEME_DARK = "(prefers-color-scheme: dark)";
 const PREFERENCE_AUTO = "auto";
 const SELECTOR_RADIO = ".segmented-control__input";
@@ -28,9 +30,12 @@ class ThemeSwitcher extends HTMLElement {
     this.#systemDark.removeEventListener("change", this.#onSystemChange);
   }
 
-  /** Only a visitor's choice comes through here, so restoring the stored preference stores nothing. */
+  /** Only a visitor's choice comes through here: restoring the stored one is neither stored nor announced. */
   #onChange = (event: Event) => {
-    if (event.target instanceof HTMLInputElement) this.#setPreference(event.target.value);
+    if (!(event.target instanceof HTMLInputElement)) return;
+    const { value } = event.target;
+    announce({ name: "theme", value });
+    this.#setPreference(value);
   };
 
   /** While on Auto, follow the system live; re-resolve without touching the stored preference. */

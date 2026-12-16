@@ -22,6 +22,7 @@ import { problemsOf, URL_SYNTAX, type Problem } from "./program-problems.js";
 import { findAnswer, isBackToForm, programOf, RECORDINGS } from "./recordings.js";
 import { SAMPLES } from "./samples.js";
 import "./theme-switcher.js";
+import { announce } from "./visitor-actions.js";
 
 const ATTRIBUTE_UNANSWERED = "data-unanswered";
 const LABEL_PAUSE = "Pause";
@@ -34,7 +35,6 @@ const OPTION_PREFIX_SAMPLE = "sample:";
 const RENDERER_TAG = "openui-renderer";
 const SPEED_DEFAULT = "1";
 const SPEED_INSTANT = "instant";
-const TITLE_EMPTY = "The program is empty";
 const TITLE_NOTHING_DRAWN = "This program can't be drawn";
 const TITLE_OUTPUT = "Rendered";
 const TITLE_PARTLY_DRAWN = "Part of this program isn't drawn";
@@ -182,6 +182,7 @@ const player = createPlayer({
   },
   onStateChange() {
     playButton.textContent = player.isPlaying ? LABEL_PAUSE : LABEL_PLAY;
+    updateControls();
   },
 });
 
@@ -198,11 +199,11 @@ const createRenderer = (replyId?: string): OpenUIRendererElement => {
   return fresh;
 };
 
-/** Nothing can be played while the page only explains itself and the program is empty. */
+/** An empty program can't be played. What is still streaming can be paused, though. */
 const updateControls = () => {
-  const isDisabled = !howTo.hidden && programTextarea.value.trim() === "";
-  playButton.disabled = isDisabled;
-  restartButton.disabled = isDisabled;
+  const isEmpty = programTextarea.value.trim() === "";
+  playButton.disabled = isEmpty && !player.isPlaying;
+  restartButton.disabled = isEmpty;
 };
 
 /** A fresh renderer, empty log and state, and the current source loaded from its start. */
@@ -221,10 +222,7 @@ const reset = () => {
   eventLog.replaceChildren();
   stateOutput.textContent = "{}";
   isEdited = false;
-  updateControls();
   player.load(recordedChunks ?? simulateChunks(sourceProgram));
-  // Nothing streams, so the check at the end of a stream never runs
-  if (sourceProgram.trim() === "") showProblems(TITLE_EMPTY, [], "warning");
 };
 
 /** The value of the checked speed: a factor, or `SPEED_INSTANT`. */
@@ -396,7 +394,10 @@ const createExample = (example: ProgramExample): HTMLLIElement => {
   button.className = "program-examples__entry";
   button.type = "button";
   button.append(title, description);
-  button.addEventListener("click", () => playExample(example));
+  button.addEventListener("click", () => {
+    announce({ name: "example" });
+    playExample(example);
+  });
   const item = document.createElement("li");
   item.append(button);
   return item;
@@ -426,11 +427,13 @@ playButton.addEventListener("click", () => {
     player.pause();
     return;
   }
+  announce({ name: "play" });
   if (player.isDone || isEdited) reset();
   play();
 });
 
 restartButton.addEventListener("click", () => {
+  announce({ name: "restart" });
   reset();
   play();
 });
@@ -446,7 +449,9 @@ speedControl.addEventListener("change", () => {
 output.addEventListener("openui-action", (event) => {
   const { formState, humanFriendlyMessage, type } = (event as CustomEvent<ActionEvent>).detail;
   log(`${type}: ${humanFriendlyMessage}${formState ? ` ${JSON.stringify(formState)}` : ""}`);
-  if (type === BuiltinActionType.ContinueConversation) followUp(humanFriendlyMessage, event.target);
+  if (type !== BuiltinActionType.ContinueConversation) return;
+  announce({ name: "follow-up" });
+  followUp(humanFriendlyMessage, event.target);
 });
 
 output.addEventListener("openui-error", (event) => {

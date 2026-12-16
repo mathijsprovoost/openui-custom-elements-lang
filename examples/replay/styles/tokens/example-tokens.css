@@ -26,6 +26,7 @@
     --color-background-button-secondary: oklch(70% 0.19 50deg / 0.23); /* brighter than the button: that one turns beige */
     --color-background-button-secondary-hover: oklch(70% 0.19 50deg / 0.33);
     --color-background-control-hover: var(--color-background-button-hover);
+    --color-background-mark: oklch(90% 0.18 95deg / 0.9); /* yellow: orange means clickable */
     --color-background-switch: var(--color-background-chip);
     --color-border-control: oklch(28.81% 0.093 274.06deg / 0.55);
     --color-text-success: oklch(48% 0.12 155deg);
@@ -51,6 +52,7 @@
     --color-background-card: oklch(27.15% 0.0131 274.06deg);
     --color-background-control-hover: oklch(64% 0.1511 59.29deg);
     --color-background-input: oklch(24.98% 0.0213 274.06deg);
+    --color-background-mark: oklch(86% 0.175 85deg / 0.43); /* about as strong as the light text on it allows (4.5:1) */
     --color-background-page: oklch(18.91% 0.0163 274.06deg);
     --color-background-selection: oklch(92.65% 0.0159 274.06deg / 0.1);
     --color-background-switch: var(--color-background-input);

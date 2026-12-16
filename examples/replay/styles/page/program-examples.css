@@ -144,9 +144,10 @@
     transition: background-color var(--transition-duration-default) var(--timing-function-default);
 
     &:hover {
-      background: var(--color-background-chip);
+      background: var(--color-background-selection);
 
       .program-examples__title {
+        color: var(--color-text-accent);
         text-decoration-color: rgb(from currentcolor r g b / 0.25);
       }
     }
@@ -161,5 +162,15 @@
     .program-examples__icon {
       background: CanvasText;
     }
+  }
+}
+
+/* In the utility layer, to replace the transition of .text-hover-underline, which leaves out the
+   color: the title fades along with the background behind it. */
+@layer utility {
+  .program-examples__title {
+    transition:
+      color var(--transition-duration-default) var(--timing-function-default),
+      text-decoration-color var(--transition-duration-default) var(--timing-function-default);
   }
 }

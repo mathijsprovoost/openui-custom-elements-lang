@@ -23,6 +23,7 @@
 
 @import "./base/code.css";
 @import "./base/fonts.css";
+@import "./base/mark.css";
 @import "./components/button.css";
 @import "./components/callout.css";
 @import "./components/card.css";

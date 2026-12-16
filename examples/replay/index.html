@@ -62,7 +62,7 @@
           An
           <a class="replay__lead-link text-link text-hover-underline" href="https://www.openui.com/" rel="noreferrer" target="_blank">OpenUI</a>
           Lang response streams into <code>&lt;openui-renderer&gt;</code>, which draws it as the page's own
-          <b>custom elements, without a framework</b>.
+          <b>custom elements, <mark>without a framework</mark></b>.
         </p>
         <p class="replay__credits">
           <span>By <a class="replay__credits-link text-link text-hover-underline increase-hit-area" href="https://mathijs.pro/portfolio/" target="_blank">Mathijs Provoost</a></span>
@@ -141,7 +141,7 @@
 
       <section class="replay__output" id="output" aria-labelledby="output-title">
         <h2 class="replay__heading" id="output-title">How it works</h2>
-        <div class="rich-text" id="how-to">
+        <div class="rich-text replay__how-to" id="how-to">
           <p>
             This page replays answers that a model gave earlier, at the pace they streamed in. Nothing you do here is sent
             to a model.
@@ -162,8 +162,10 @@
                 <li>
                   <strong>Use the interface.</strong> Fill in the fields and click the buttons. Many buttons ask a new
                   question, and its recorded answer streams in below.
-                  <span class="replay__unanswered-icon" role="img" aria-label="A crossed-out speech bubble"></span>&nbsp;on a
-                  button means that its question has no recorded answer.
+                  <span class="replay__step-note">
+                    <span class="replay__unanswered-icon" role="img" aria-label="A crossed-out speech bubble"></span>&nbsp;on
+                    a button means that its question has no recorded answer.
+                  </span>
                 </li>
                 <li>
                   <strong>See what your app would get.</strong> Every action is listed under Events, and the current values
